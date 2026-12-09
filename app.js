@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 // ---------- self-update: version.json is fetched uncached; a newer build reloads this one ----------
-const BUILD = '36';
+const BUILD = '37';
 (() => { let tm; document.addEventListener('click', () => { document.body.classList.add('nav'); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove('nav'), 900); }, true); })();
 const IC = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.p[n]}</svg>`;
 IC.p = {"cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "chat": "<path d=\"M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.2-4.2\"/>", "phone": "<path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z\"/>", "palette": "<path d=\"M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14.5\" cy=\"7.5\" r=\".8\"/>", "cam": "<path d=\"M4 8h3l1.5-2h7L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "back": "<path d=\"M9 5l7 7-7 7\"/>"};
@@ -365,13 +365,14 @@ async function renderHome() {
   const g = qpGet(), L = []; QP_ORDER.forEach((n) => { const t = (QTX && QTX.s[n]) ? QTX.s[n].length : 0; });
   const total = 147, done = Object.values(g).filter((u) => u.stars).length, pct = Math.round(done / total * 100);
   const ring = (p) => `<div class="ring"><svg viewBox="0 0 74 74"><circle cx="37" cy="37" r="31" class="rb"/><circle cx="37" cy="37" r="31" class="rf" stroke-dasharray="195" stroke-dashoffset="195" data-to="${195 - 195 * p / 100}"/></svg><b>${arN(p)}٪</b></div>`;
-  const plats = subs.map((x) => `<button class="card2 plat" data-id="${x.id}">${ring(pct)}<div class="pm"><small>${x.teacher_id === S.me.id ? 'منصتي' : 'منصة ' + esc(x.teacher_name || '')}</small><b>${esc(x.name)}</b><span>${arN(done)} من ${arN(total)} درس تدريب</span></div>${I('chev', 'cv')}</button>`).join('');
+  const plats = subs.map((x) => { const en = isEng(x), dn = en ? engDone() : done, tt = en ? GR.length : total, pc = en ? Math.round(dn / tt * 100) : pct; return `<button class="card2 plat" data-id="${x.id}">${ring(pc)}<div class="pm"><small>${x.teacher_id === S.me.id ? 'منصتي' : 'منصة ' + esc(x.teacher_name || '')}</small><b>${esc(x.name)}</b><span>${arN(dn)} من ${arN(tt)} ${en ? 'درس قواعد' : 'درس تدريب'}</span></div>${I('chev', 'cv')}</button>`; }).join('');
   const hasPlat = subs.length > 0;
   let h = `<div class="wcard"><div class="wt"><i class="sp l"></i><b>أهلاً بك في ونس</b><i class="sp r"></i></div><p>ابدأ رحلتك في تعلم دينك بطريقة ممتعة ومميزة</p>
     <div class="tiles"><button class="tile tq" data-top="quran"><svg class="tart3" viewBox="0 0 120 90"><path d="M14 38q23-8 46 4v40q-23-12-46-4z" fill="#f6efe0"/><path d="M106 38q-23-8-46 4v40q23-12 46-4z" fill="#ece0c6"/><path d="M60 42v40" stroke="#c9a96a" stroke-width="2"/><path d="M22 48q16-4 32 3M22 58q16-4 32 3M98 48q-16-4-32 3M98 58q-16-4-32 3" stroke="#d8c7a0" stroke-width="2" fill="none"/><path d="M10 84h100v-4q-50-8-100 0z" fill="#3a2490"/><g fill="#ffd34a"><path d="M20 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M100 12l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/></g></svg><b>القرآن</b><small>${arN(done)} من ${arN(total)}</small></button><button class="tile te" data-top="english"><svg class="tart3" viewBox="0 0 120 90"><circle cx="92" cy="26" r="11" fill="#ffe08a"/><path d="M0 90V74q30-18 60-6t60-4v26z" fill="#2fae7a"/><path d="M0 90V80q40-12 70-2t50-2v14z" fill="#1d8f63"/><path d="M20 62q-6-14 6-18 9-3 13 6 9-2 11 7 1 6-7 8H24q-6-1-4-3z" fill="#fff" opacity=".92"/></svg><span class="aa">Aa</span><b>إنجليزي</b><small>${arN(engDone())} من ${arN(GR.length)}</small></button></div></div>`;
   h += `<button class="cta am" id="cont">${I('play', 'fillw')}${done ? 'كمّل من حيث وقفت' : 'ابدأ أول درس'}</button>`;
+  h += goalCard();
   if (hasPlat) h += plats;
-  box.innerHTML = h; requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll('.rf[data-to]').forEach((c) => c.setAttribute('stroke-dashoffset', c.dataset.to))));
+  box.innerHTML = h; { const wg = box.querySelector('#wgset'); if (wg) wg.onclick = wgSheet; } requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll('.rf[data-to]').forEach((c) => c.setAttribute('stroke-dashoffset', c.dataset.to))));
   box.querySelectorAll('.plat').forEach((b) => (b.onclick = () => { S.sub = +b.dataset.id; S.tab = 'plat'; render(); }));
   box.querySelectorAll('.tile').forEach((b) => (b.onclick = () => { S.ltop = b.dataset.top; S.tab = 'lib'; render(); }));
   box.querySelector('#cont').onclick = async () => {
@@ -386,6 +387,9 @@ async function renderAcct() {
     <div class="hbody"><div class="astats"><div><b>${arN(st.streak)}</b><small>أيام ورا بعض</small></div><div><b>${arN(st.stars)}</b><small>نجوم</small></div><div><b>${arN(st.units)}</b><small>أجزاء</small></div></div>
     <button class="lrow" id="a1">${I('user')}<span>بياناتي والأمان</span>${I('chev', 'cv')}</button>
     <button class="lrow" id="a2">${I('bell')}<span>الإشعارات</span><em id="a2s">${S.pushOn ? 'شغّالة' : 'مقفولة'}</em></button>
+    <button class="lrow" id="a5">${I('bell')}<span>تذكير يومي بالمذاكرة</span><em id="a5s">${rmGet().on ? esc(rmGet().t) : 'مقفول'}</em></button>
+    <button class="lrow" id="a6">${I('trophy')}<span>شهادة إنجاز</span>${I('chev', 'cv')}</button>
+    ${isStandalone ? '' : `<button class="lrow" id="a7">${I('cap')}<span>ثبّت ونس على الشاشة</span>${I('chev', 'cv')}</button>`}
     ${S.isTeacher ? `<button class="lrow" id="a3">${I('plus')}<span>مادة جديدة في منصتي</span>${I('chev', 'cv')}</button>` : `<button class="lrow" id="a3">${I('cap')}<span>افتح منصتي كمعلّم</span>${I('chev', 'cv')}</button>`}
     <button class="lrow danger" id="a4">${I('out')}<span>تسجيل خروج</span></button></div></div>${tabbar()}</div>`;
   bindTabs();
@@ -393,6 +397,9 @@ async function renderAcct() {
   document.getElementById('a2').onclick = async () => { if (S.pushOn) await disablePush(); else await enablePush(); const e = document.getElementById('a2s'); if (e) e.textContent = S.pushOn ? 'شغّالة' : 'مقفولة'; };
   document.getElementById('a3').onclick = () => { if (S.isTeacher) { if (!(S.subs || []).length) loadSubs().then(newSubjectSheet); else newSubjectSheet(); } else openMyPlatform(); };
   document.getElementById('a4').onclick = logout;
+  document.getElementById('a5').onclick = rmSheet;
+  document.getElementById('a6').onclick = () => { const q = qpStats(), parts = []; if (q.units) parts.push('أتمّ ' + arN(q.units) + ' جزء'); if (q.stars) parts.push('وجمع ' + arN(q.stars) + ' نجمة'); if (q.streak > 1) parts.push('وذاكر ' + arN(q.streak) + ' أيام ورا بعض'); certSheet(S.me.name, parts.length ? 'تقديرًا لاجتهاده: ' + parts.join(' ') : 'تقديرًا لاجتهاده ومثابرته على منصة ونس', ''); };
+  { const a7 = document.getElementById('a7'); if (a7) a7.onclick = installSheet; }
 }
 const arN = (n) => String(n);
 async function loadSurahs() {
@@ -811,8 +818,8 @@ const GR = [
 const isEng = (sub) => sub && sub.kind === 'generic' && /انجليزي|إنجليزي|english/i.test(sub.name || '');
 const gpKey = () => 'gp_' + ((S.me && S.me.id) || 'x');
 const gpGet = () => { try { return JSON.parse(localStorage.getItem(gpKey()) || '{}'); } catch { return {}; } };
-function grammarCard() { return `<div class="gcard bl" id="gopen"><span class="gico">${I('gram')}</span><div style="flex:1"><div style="font-weight:900;font-size:18px">قواعد الإنجليزي</div><div style="font-size:13px;opacity:.9">${arN(GR.length)} درس قصير · قاعدة وتمارين</div></div>${I('chev')}</div><div class="gcard dk" id="dopen"><span class="gico">${I('gram')}</span><div style="flex:1"><div style="font-weight:900;font-size:18px">قاموس إنجليزي ← عربي</div><div style="font-size:13px;opacity:.9">ابحث عن أي كلمة وسمع نطقها</div></div>${I('chev')}</div>`; }
-function bindGrammar(root) { const b = root.querySelector('#gopen'); if (b) b.onclick = openGrammar; const d = root.querySelector('#dopen'); if (d) d.onclick = openDict; }
+function grammarCard() { return `<div class="gcard bl" id="gopen"><span class="gico">${I('gram')}</span><div style="flex:1"><div style="font-weight:900;font-size:18px">قواعد الإنجليزي</div><div style="font-size:13px;opacity:.9">${arN(GR.length)} درس قصير · قاعدة وتمارين</div></div>${I('chev')}</div><div class="gcard vc" id="vopen"><span class="gico">${I('gram')}</span><div style="flex:1"><div style="font-weight:900;font-size:18px">كلمات وتمارين</div><div style="font-size:13px;opacity:.9">بطاقات كلمات (محاسبة وبيزنس) واختبارات قصيرة</div></div>${I('chev')}</div><div class="gcard dk" id="dopen"><span class="gico">${I('gram')}</span><div style="flex:1"><div style="font-weight:900;font-size:18px">قاموس إنجليزي ← عربي</div><div style="font-size:13px;opacity:.9">ابحث عن أي كلمة وسمع نطقها</div></div>${I('chev')}</div>`; }
+function bindGrammar(root) { const b = root.querySelector('#gopen'); if (b) b.onclick = openGrammar; const d = root.querySelector('#dopen'); if (d) d.onclick = openDict; const v = root.querySelector('#vopen'); if (v) v.onclick = openVocab; }
 function openGrammar() {
   const s = sheet('<div></div>'); s.classList.add('full', 'eng');
   const draw = () => {
@@ -841,7 +848,7 @@ function grammarLesson(i, onDone) {
       const all = score === L.q.length, stars = all ? 3 : score >= L.q.length * 0.6 ? 2 : 1; body = `<div class="endc"><div class="conf" id="conf"></div>${owlSvg('endowl float')}<div class="bstars">${[0, 1, 2].map((n) => `<span style="animation-delay:${.15 + n * .18}s" class="${n < stars ? 'on' : ''}">${I('bigstar')}</span>`).join('')}</div><div class="gh" style="margin-top:8px">${all ? 'ممتاز!' : 'برافو!'}</div><div class="xpbig" dir="ltr">+${score * 10} <small>XP</small></div><div style="font-size:20px;margin:4px 0">${arN(score)} من ${arN(L.q.length)}</div><div style="color:var(--mu)">${all ? 'جاوبت كل الأسئلة صح' : 'ممكن تعيد الدرس عشان تثبّت القاعدة'}</div></div>`;
       setTimeout(() => { celebrate(s.querySelector('#conf')); if (navigator.vibrate) navigator.vibrate(all ? [40, 40, 80] : 40); }, 60);
       foot = `${i < GR.length - 1 ? '<button class="btn" id="nl">الدرس اللي بعده</button>' : ''}<button class="btn sec" id="rt">إعادة</button><button class="btn sec" id="ex">خروج</button>`;
-      const gp = gpGet(), p = gp[L.id]; if (!p || score >= p.best) { gp[L.id] = { best: score, total: L.q.length }; localStorage.setItem(gpKey(), JSON.stringify(gp)); }
+      const gp = gpGet(), p = gp[L.id]; if (!p || score >= p.best) { gp[L.id] = { best: score, total: L.q.length }; localStorage.setItem(gpKey(), JSON.stringify(gp)); } qdTouch();
     }
     s.querySelector('.in').innerHTML = `<div class="rdbar"><button class="rdb xb" id="cl">${I('x')}</button><div class="gbar thick eg" style="flex:1;margin:0 8px"><i style="width:${pct}%"></i></div></div><div class="rdbody" style="font-size:19px">${body}</div><div class="rdfoot" id="gft">${foot}</div>`;
     s.querySelector('#cl').onclick = () => { s.remove(); onDone && onDone(); };
@@ -1276,15 +1283,16 @@ async function teacherHome(page = 20) {
   const f = S.qf || 'all', data = f === 'late' ? all.filter(late) : f === 'due' ? all.filter(due) : all;
   S.qw = {}; for (const x of all) S.qw[x.id] = x.wanas_id;
   const chip = (k, t, on) => `<button class="qchip" data-f="${k}" style="border:0;border-radius:16px;padding:6px 12px;font-size:13px;background:${on ? 'var(--v)' : 'var(--chip)'};color:${on ? '#fff' : 'var(--v)'}">${t}</button>`;
-  const head = all.length ? `<div style="padding:12px 14px 0"><div style="color:var(--mu);font-size:13px">متوسط الحفظ في كل الطلاب</div><div style="font-size:26px;font-weight:800;color:var(--vt)">${arN((tot * 100 / (all.length * 6236)).toFixed(1))}٪ <small style="font-size:13px;font-weight:400;color:var(--mu)">(${arN(all.length)} طالب)</small></div>
-    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${chip('all', 'الكل', f === 'all')}${chip('late', 'متأخرين ' + arN(nLate), f === 'late')}${chip('due', 'مراجعة مستحقة ' + arN(nDue), f === 'due')}</div></div>` : '';
+  const nToday = all.filter((x) => x.days_since === 0).length;
+  const head = all.length ? `<div style="padding:12px 14px 0">${nToday ? `<div class="tnote">🔔 النهارده سمّع ${arN(nToday)} من ${arN(all.length)} طالب</div>` : ''}<div style="color:var(--mu);font-size:13px">متوسط الحفظ في كل الطلاب</div><div style="font-size:26px;font-weight:800;color:var(--vt)">${arN((tot * 100 / (all.length * 6236)).toFixed(1))}٪ <small style="font-size:13px;font-weight:400;color:var(--mu)">(${arN(all.length)} طالب)</small></div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin:8px 0">${chip('all', 'الكل', f === 'all')}${chip('late', 'متأخرين ' + arN(nLate), f === 'late')}${chip('due', 'مراجعة مستحقة ' + arN(nDue), f === 'due')}${chip('board', '🏆 لوحة الشرف', false)}</div></div>` : '';
   const rows = data.slice(0, page).map((s) => `<div class="row" data-id="${s.id}" data-n="${esc(s.name)}">${avatar(s, '', true)}<div class="mid"><div class="nm">${esc(s.name)}</div>
     <div class="ls">${esc(s.wanas_id)} · محفوظ ${pctTxt(s.memorized)}${s.revision ? ' · مراجعة ' + arN(s.revision) + ' آية' : ''}</div>
     <div style="font-size:12px;margin:2px 0;color:${late(s) ? '#dc2626' : 'var(--mu)'}">${s.days_since == null ? 'لسه ماسمّعش' : s.days_since === 0 ? 'سمّع النهارده' : 'آخر تسميع من ' + arN(s.days_since) + ' يوم'}${due(s) ? ' · <b style="color:#dc2626">مراجعة مستحقة ' + arN(s.due_ayahs) + ' آية</b>' : ''}</div>
     <div class="qbar">${pbar(s.memorized, s.learning, s.revision, 6236)}</div></div></div>`).join('');
   box.innerHTML = `${head}<div class="list">${rows || '<div class="empty">لسه مفيش طلاب. دوس على ＋ وضيف طالب بالـ ونس ID بتاعه.</div>'}${data.length > page ? `<button class="btn sec" id="more" style="margin:10px">عرض الباقي (${arN(data.length - page)})</button>` : ''}</div><button class="fab" id="qadd" title="إضافة طالب">${IC('plus')}</button>`;
   box.querySelectorAll('.row').forEach((r) => (r.onclick = () => studentProgress(r.dataset.id, r.dataset.n, true)));
-  box.querySelectorAll('.qchip').forEach((c) => (c.onclick = () => { S.qf = c.dataset.f; teacherHome(); }));
+  box.querySelectorAll('.qchip').forEach((c) => (c.onclick = () => { if (c.dataset.f === 'board') return boardSheet(); S.qf = c.dataset.f; teacherHome(); }));
   const mb = box.querySelector('#more'); if (mb) mb.onclick = () => teacherHome(page + 20);
   box.querySelector('#qadd').onclick = addStudentSheet;
   hwTeacherMount(box, all);
@@ -1320,7 +1328,10 @@ async function studentProgress(sid, name, teacher) {
     <div id="rqlist" style="padding:0 14px 10px"><div class="sk" style="padding:4px 0"><i style="height:48px"></i></div></div>
     <div style="padding:0 14px"><b>الخريطة</b></div>
     <div class="list">${surahs}</div>`;
-  if (teacher) { box.querySelector('#schat').onclick = async () => {
+  if (teacher) { box.querySelector('#sback').parentElement.parentElement.insertAdjacentHTML('afterend', `<div class="sact"><button class="btn sec" id="srep">💬 تقرير لولي الأمر</button><button class="btn sec" id="scert">🏅 شهادة</button></div>`);
+    box.querySelector('#srep').onclick = () => parentReport(sid, name);
+    box.querySelector('#scert').onclick = () => certSheet(name, 'تقديرًا لاجتهاده في حفظ القرآن الكريم: ' + arN(tm) + ' آية محفوظة', S.me.name);
+    box.querySelector('#schat').onclick = async () => {
       try {
         if (!byId(sid)) { const { error } = await sb.rpc('add_contact', { p_wanas_id: S.qw[sid] }); fail(error); await refreshContacts(); }
         openChat(sid);
@@ -1387,9 +1398,10 @@ function quranPlayer(s, num, total) {
   const url = (a) => `https://everyayah.com/data/${sel.value}/${String(num).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`;
   const ui = () => { btn.textContent = on ? '⏸ إيقاف' : '▶ استمع للسورة'; now.textContent = on ? `آية ${arN(cur)} من ${arN(total)}` : ''; s.querySelectorAll('[data-a]').forEach((c) => { c.style.outline = on && +c.dataset.a === cur ? '2px solid var(--v)' : ''; }); };
   const fail = () => { on = false; ui(); now.textContent = 'مقدرتش أشغّل الصوت، اتأكد من النت'; };
-  const play = (a) => { cur = a; on = true; au.src = url(a); au.play().catch(fail); ui(); const c = s.querySelector(`[data-a="${a}"]`); if (c) c.scrollIntoView({ block: 'nearest' }); };
+  const play = (a) => { cur = a; on = true; if (AUDHAVE.has(url(a))) audSrc(url(a)).then((u) => { if (cur === a && on) { au.src = u; au.play().catch(fail); } }); else { au.src = url(a); au.play().catch(fail); } ui(); const c = s.querySelector(`[data-a="${a}"]`); if (c) c.scrollIntoView({ block: 'nearest' }); };
   au.onended = () => { if (!s.isConnected) return; if (rep.checked) return play(cur); if (cur < total) play(cur + 1); else { on = false; ui(); } };
   au.onerror = fail;
+  audButton(s, num, total, url, sel);
   btn.onclick = () => { if (on) { au.pause(); on = false; ui(); } else play(cur); };
   sel.onchange = () => { localStorage.setItem('wanas_rec', sel.value); if (on) play(cur); };
   s.querySelectorAll('[data-a]').forEach((c) => { c.style.cursor = 'pointer'; c.addEventListener('click', () => play(+c.dataset.a)); });
@@ -2282,5 +2294,216 @@ async function boot() {
   const qp = new URLSearchParams(location.search), q = qp.get('chat'), qc = qp.get('call');
   if (q || qc) { history.replaceState(null, '', location.pathname); if (qc) ringFromPush(qc, q); else openFromPush(q); }
 }
+// ---------- build 37: goal, reminder, vocab, report, certificate, board, install, offline audio ----------
+const uK = (p) => p + '_' + ((S.me && S.me.id) || 'x');
+const jget = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch { return d; } };
+const jset = (k, v) => localStorage.setItem(k, JSON.stringify(v));
+const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+// --- weekly goal (week starts Saturday) ---
+const AR_WD = ['سبت', 'حد', 'اتنين', 'تلات', 'أربع', 'خميس', 'جمعة'];
+function weekDays() { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - ((d.getDay() + 1) % 7)); return Array.from({ length: 7 }, (_, i) => { const x = new Date(d); x.setDate(d.getDate() + i); return qdDay(x.getTime()); }); }
+const wgGet = () => Math.min(7, Math.max(1, Number(LS.get(uK('wg'))) || 4));
+function goalCard() {
+  const wk = weekDays(), days = new Set(qdGet()), today = qdDay(), n = wk.filter((x) => days.has(x)).length, g = wgGet();
+  const dots = wk.map((x, i) => `<span class="wgd ${days.has(x) ? 'on' : ''} ${x === today ? 'now' : ''}"><i>${days.has(x) ? '✓' : ''}</i><small>${AR_WD[i]}</small></span>`).join('');
+  const txt = n >= g ? 'حققت هدف الأسبوع 🎉' : 'باقي ' + arN(g - n) + (g - n === 1 ? ' يوم' : ' أيام') + ' على هدفك';
+  return `<div class="wgoal"><div class="wgh"><b>هدف الأسبوع</b><button class="wgb" id="wgset">${arN(g)} أيام في الأسبوع</button></div><div class="wgdots">${dots}</div><div class="wgt${n >= g ? ' ok' : ''}">${arN(n)} من ${arN(g)} · ${txt}</div></div>`;
+}
+function wgSheet(after) {
+  const g = wgGet(), s = sheet(`<h3>هدف الأسبوع</h3><p style="color:var(--mu)">كام يوم في الأسبوع عايز تذاكر فيهم؟</p><div class="wgpick">${[2, 3, 4, 5, 6, 7].map((n) => `<button data-n="${n}" class="${n === g ? 'on' : ''}">${arN(n)}</button>`).join('')}</div><button class="btn sec" id="cl">قفل</button>`);
+  s.querySelector('#cl').onclick = () => s.remove();
+  s.querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => { LS.set(uK('wg'), b.dataset.n); s.remove(); if (S.tab === 'home') renderHome(); }));
+}
+
+// --- daily reminder (shows when the app is opened / open after the chosen time) ---
+const rmGet = () => Object.assign({ on: false, t: '19:00' }, jget(uK('rm'), {}));
+function rmCheck() {
+  if (!S.me) return; const r = rmGet(); if (!r.on) return;
+  const now = new Date(), [h, m] = String(r.t).split(':').map(Number), due = new Date(now); due.setHours(h || 0, m || 0, 0, 0);
+  if (now < due) return;
+  const day = qdDay(); if (qdGet().includes(day) || LS.get(uK('rmshown')) === day) return;
+  LS.set(uK('rmshown'), day);
+  const msg = 'وقت الحفظ! درس صغير النهارده يحافظ على السلسلة';
+  try { if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker) navigator.serviceWorker.ready.then((reg) => reg.showNotification('ونس', { body: msg, tag: 'daily', dir: 'rtl', lang: 'ar' })); } catch {}
+  toast('⏰ ' + msg);
+}
+setInterval(rmCheck, 60000); document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') rmCheck(); });
+function rmSheet() {
+  const r = rmGet();
+  const s = sheet(`<h3>تذكير يومي</h3><label class="field rmrow"><span>شغّل التذكير</span><input type="checkbox" id="rmon" ${r.on ? 'checked' : ''}></label><label class="field"><span>الميعاد</span><input type="time" id="rmt" value="${esc(r.t)}"></label><p class="rmnote">التذكير بيظهر في ونس لما تفتحه بعد الميعاد ولسه مذاكرتش النهارده، وكإشعار لو الإشعارات شغّالة.</p><button class="btn" id="rmsv">حفظ</button><button class="btn sec" id="cl">قفل</button>`);
+  s.querySelector('#cl').onclick = () => s.remove();
+  s.querySelector('#rmsv').onclick = async () => {
+    const on = s.querySelector('#rmon').checked, t = s.querySelector('#rmt').value || '19:00';
+    jset(uK('rm'), { on, t }); LS.del(uK('rmshown'));
+    if (on && 'Notification' in window && Notification.permission === 'default') { try { await Notification.requestPermission(); } catch {} }
+    s.remove(); toast(on ? 'تمام، هفكّرك الساعة ' + t : 'التذكير اتقفل'); const e = document.getElementById('a5s'); if (e) e.textContent = on ? t : 'مقفول';
+  };
+}
+
+// --- vocabulary: cards + exercises ---
+const VCI = [0, 1, 2, 4, 8, 16];
+let VCD = null;
+async function vcDecks() {
+  if (VCD) return VCD; const d = await dkLoad();
+  const cl = (v) => String(v).split(/[،,;؛/]/)[0].replace(/\(.*?\)/g, '').trim();
+  const biz = Object.entries(d.b).map(([w, m]) => ({ w, m: String(m).replace(/\s*\(.*?\)\s*/g, ' ').trim() }));
+  const keys = Object.keys(d.d).filter((k) => /^[a-z]{4,8}$/.test(k) && !d.b[k] && cl(d.d[k]).length && cl(d.d[k]).length <= 22);
+  const com = []; const step = Math.max(1, Math.floor(keys.length / 400)); for (let i = 0; i < keys.length && com.length < 400; i += step) com.push({ w: keys[i], m: cl(d.d[keys[i]]) });
+  VCD = { biz, com }; return VCD;
+}
+const vcGet = () => jget(uK('vc'), {});
+function vcStats(deck, pg) { let seen = 0, known = 0; for (const c of deck) { const p = pg[c.w]; if (p) { seen++; if (p.b >= 3) known++; } } return { seen, known, total: deck.length }; }
+function vcPick(deck, pg, n = 8) {
+  const now = Date.now(), due = deck.filter((c) => pg[c.w] && now - pg[c.w].ts >= VCI[Math.min(pg[c.w].b, 5)] * 864e5).sort((a, b) => pg[a.w].b - pg[b.w].b);
+  const fresh = shuf(deck.filter((c) => !pg[c.w]));
+  return due.slice(0, n).concat(fresh).slice(0, n);
+}
+async function openVocab() {
+  const s = sheet('<div></div>'); s.classList.add('full', 'eng', 'vcs');
+  s.querySelector('.in').innerHTML = '<div class="qhd w"><button class="rdb xb" id="cl">' + I('x') + '</button><h3>كلمات وتمارين</h3><span></span></div><div class="qpscroll"><div class="empty">…</div></div>';
+  s.querySelector('#cl').onclick = () => s.remove();
+  let D; try { D = await vcDecks(); } catch { s.querySelector('.qpscroll').innerHTML = '<div class="empty">مقدرتش أحمّل الكلمات، جرّب تاني</div>'; return; }
+  const decks = [['biz', 'محاسبة وبيزنس', D.biz], ['com', 'كلمات شائعة', D.com]];
+  const home = () => {
+    const pg = vcGet(); const t = decks.reduce((a, [, , dk]) => { const x = vcStats(dk, pg); return { seen: a.seen + x.seen, known: a.known + x.known }; }, { seen: 0, known: 0 });
+    s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>كلمات وتمارين</h3><span class="xpc">${I('bolt')} ${arN(t.known)}</span></div><div class="qpscroll"><div class="engh"><div class="engw" dir="ltr">Words</div><div class="qps">${arN(t.known)} كلمة حفظتها · ${arN(t.seen)} شفتها</div></div>
+      ${decks.map(([k, n, dk]) => { const x = vcStats(dk, pg); return `<div class="vdeck" data-k="${k}"><div class="vdi"><b>${n}</b><small>${arN(x.known)} محفوظة من ${arN(x.total)}</small><div class="gbar thick eg"><i style="width:${Math.round(x.known / x.total * 100)}%"></i></div></div><button class="vgo">ابدأ ${arN(8)} كلمات</button></div>`; }).join('')}
+      <p class="vnote">الكلمة اللي بتجاوبها صح بتتباعد مراجعتها (يوم، يومين، 4، 8…). اللي بتغلط فيها بترجع تاني بسرعة.</p></div>`;
+    s.querySelector('#cl').onclick = () => s.remove();
+    s.querySelectorAll('.vdeck').forEach((e) => (e.onclick = () => session(decks.find((d) => d[0] === e.dataset.k))));
+  };
+  const session = ([, name, deck]) => {
+    const pg = vcGet(), cards = vcPick(deck, pg), steps = [];
+    cards.forEach((c) => { if (!pg[c.w]) steps.push({ t: 'learn', c }); }); cards.forEach((c) => steps.push({ t: 'quiz', c }));
+    if (!steps.length) { toast('مفيش كلمات مستحقة دلوقتي'); return; }
+    let i = 0, ok = 0, wrong = 0;
+    const draw = () => {
+      if (i >= steps.length) return end();
+      const st = steps[i], c = st.c, pgn = Math.round(i / steps.length * 100);
+      const head = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>${name}</h3><span class="qps">${arN(i + 1)}/${arN(steps.length)}</span></div><div class="lbar"><i style="width:${pgn}%"></i></div>`;
+      if (st.t === 'learn') {
+        s.querySelector('.in').innerHTML = `${head}<div class="qpscroll vbody"><div class="vcard"><div class="vtag">كلمة جديدة</div><div class="vw" dir="ltr">${esc(c.w)}</div><button class="vsp" id="vsp" aria-label="نطق">🔊</button><div class="vm">${esc(c.m)}</div></div><button class="btn" id="nx">فهمتها</button></div>`;
+        s.querySelector('#vsp').onclick = () => dkSpeak(c.w); dkSpeak(c.w);
+        s.querySelector('#nx').onclick = () => { i++; draw(); };
+      } else {
+        const others = shuf(deck.filter((x) => x.w !== c.w && x.m !== c.m)).slice(0, 3), opts = shuf([c].concat(others));
+        s.querySelector('.in').innerHTML = `${head}<div class="qpscroll vbody"><div class="vcard"><div class="vtag">معنى الكلمة دي إيه؟</div><div class="vw" dir="ltr">${esc(c.w)}</div><button class="vsp" id="vsp" aria-label="نطق">🔊</button></div><div class="vopts">${opts.map((o, k) => `<button class="vopt" data-k="${k}">${esc(o.m)}</button>`).join('')}</div></div>`;
+        s.querySelector('#vsp').onclick = () => dkSpeak(c.w);
+        s.querySelectorAll('.vopt').forEach((b) => (b.onclick = () => {
+          if (s.querySelector('.vopt.done')) return; const o = opts[+b.dataset.k], good = o.w === c.w, p = vcGet(), cur = p[c.w] || { b: 0 };
+          p[c.w] = { b: good ? Math.min(5, cur.b + 1) : 0, ts: Date.now() }; jset(uK('vc'), p); qdTouch();
+          s.querySelectorAll('.vopt').forEach((x) => { x.classList.add('done'); if (opts[+x.dataset.k].w === c.w) x.classList.add('ok'); });
+          if (!good) b.classList.add('no');
+          good ? ok++ : wrong++; try { navigator.vibrate && navigator.vibrate(good ? 12 : [30, 40, 30]); } catch {}
+          setTimeout(() => { i++; draw(); }, good ? 650 : 1400);
+        }));
+      }
+      s.querySelector('#cl').onclick = () => { s.remove(); };
+    };
+    const end = () => {
+      s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>${name}</h3><span></span></div><div class="qpscroll vbody"><div class="vend"><div class="conf" id="cf"></div><div class="vbig">${ok >= (ok + wrong) * 0.8 ? '🌟' : '👍'}</div><b>${arN(ok)} صح · ${arN(wrong)} غلط</b><p>${wrong ? 'اللي غلطت فيها هتظهرلك تاني قريب' : 'كل الكلمات صح!'}</p></div><button class="btn" id="again">جلسة تانية</button><button class="btn sec" id="bk">رجوع</button></div>`;
+      s.querySelector('#cl').onclick = () => s.remove(); s.querySelector('#bk').onclick = home; s.querySelector('#again').onclick = () => session([0, name, deck]);
+      celebrate(s.querySelector('#cf'));
+    };
+    draw();
+  };
+  home();
+}
+
+// --- parent report (ready WhatsApp message, never auto-sent) ---
+async function parentReport(sid, name) {
+  const tid = (curSub() || {}).teacher_id || S.me.id;
+  const [ps, rc, rv] = await Promise.all([sb.rpc('progress_summary', { p_student: sid, p_teacher: (curSub() || {}).teacher_id || null }), sb.from('recitations').select('session_date,surah,from_ayah,to_ayah,grade,mistakes,notes').eq('student_id', sid).eq('teacher_id', tid).order('session_date', { ascending: false }).order('id', { ascending: false }).limit(1), sb.rpc('revision_due', { p_student: sid, p_teacher: (curSub() || {}).teacher_id || null })]);
+  let tm = 0, tl = 0; for (const r of ps.data || []) { if (r.status === 'memorized') tm += r.cnt; else if (r.status === 'learning') tl += r.cnt; }
+  const last = (rc.data || [])[0], due = (rv.data || []).reduce((n, r) => n + (r.cnt || 0), 0), nm = (n) => (S.qs.find((x) => x.num === n) || {}).name_ar || n;
+  const first = (name || '').split(' ')[0];
+  const build = (note) => ['السلام عليكم ورحمة الله وبركاته', '', `تقرير ${first} من ونس:`,
+    last ? `• آخر تسميع: ${nm(last.surah)} من آية ${last.from_ayah} لآية ${last.to_ayah} (${fmtDate(last.session_date)})${last.grade != null ? '، التقدير ' + last.grade + '/10' : ''}${last.mistakes != null ? '، الأخطاء ' + last.mistakes : ''}` : '• لسه مفيش تسميع مسجّل',
+    `• المحفوظ: ${tm} آية` + (tm ? ` (${(tm * 100 / 6236).toFixed(1)}٪ من القرآن)` : ''), tl ? `• بيحفظ دلوقتي: ${tl} آية` : '', due ? `• مراجعة مستحقة: ${due} آية` : '• مفيش مراجعة مستحقة',
+    note ? '• ملاحظة: ' + note : '', '', 'جزاكم الله خيرًا'].filter((x, i, a) => x !== '' || a[i - 1] !== '').join('\n');
+  const phK = 'gph_' + sid;
+  const s = sheet(`<h3>تقرير لولي الأمر</h3><label class="field"><span>رقم واتساب ولي الأمر (اختياري)</span><input id="gph" dir="ltr" inputmode="tel" placeholder="01xxxxxxxxx" value="${esc(LS.get(phK) || '')}"></label><label class="field"><span>ملاحظة (اختياري)</span><input id="gnt" maxlength="160" placeholder="مثلاً: محتاج يراجع الأسبوع ده"></label><textarea id="gtx" class="gtxt" rows="9"></textarea><button class="btn" id="gwa">فتح واتساب بالرسالة</button><button class="btn sec" id="gcp">نسخ الرسالة</button><button class="btn sec" id="cl">قفل</button><p class="rmnote">الرسالة بتتجهّز بس. إنت اللي بتدوس إرسال في واتساب.</p>`);
+  const tx = s.querySelector('#gtx'), nt = s.querySelector('#gnt'); tx.value = build('');
+  let edited = false; tx.oninput = () => { edited = true; }; nt.oninput = () => { if (!edited) tx.value = build(nt.value.trim()); };
+  s.querySelector('#cl').onclick = () => s.remove();
+  s.querySelector('#gcp').onclick = async () => { try { await navigator.clipboard.writeText(tx.value); toast('اتنسخت'); } catch { tx.select(); toast('حدّد الرسالة وانسخها'); } };
+  s.querySelector('#gwa').onclick = () => {
+    let p = s.querySelector('#gph').value.replace(/[^\d]/g, ''); if (p) { LS.set(phK, p); if (p.startsWith('00')) p = p.slice(2); else if (p.startsWith('0')) p = '20' + p.slice(1); }
+    window.open('https://wa.me/' + p + '?text=' + encodeURIComponent(tx.value), '_blank');
+  };
+}
+
+// --- certificate (image made in the browser) ---
+function certSheet(name, reason, signer) {
+  const s = sheet(`<h3>شهادة إنجاز</h3><label class="field"><span>اسم الطالب</span><input id="cn" maxlength="40" value="${esc(name)}"></label><label class="field"><span>سبب الشهادة</span><input id="cr" maxlength="90" value="${esc(reason)}"></label><canvas id="cv" class="certcv" width="1600" height="1130"></canvas><button class="btn" id="csv">حفظ الصورة</button><button class="btn sec" id="csh">مشاركة</button><button class="btn sec" id="cl">قفل</button>`);
+  const cv = s.querySelector('#cv'), cn = s.querySelector('#cn'), cr = s.querySelector('#cr');
+  const draw = () => certDraw(cv, cn.value.trim() || 'الطالب', cr.value.trim(), signer);
+  cn.oninput = cr.oninput = draw; draw(); if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+  s.querySelector('#cl').onclick = () => s.remove();
+  const blob = () => new Promise((r) => cv.toBlob(r, 'image/png'));
+  s.querySelector('#csv').onclick = async () => { const b = await blob(), a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'wanas-certificate.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+  s.querySelector('#csh').onclick = async () => { try { const b = await blob(), f = new File([b], 'wanas-certificate.png', { type: 'image/png' }); if (navigator.canShare && navigator.canShare({ files: [f] })) await navigator.share({ files: [f], title: 'شهادة إنجاز' }); else s.querySelector('#csv').click(); } catch {} };
+}
+function certDraw(cv, name, reason, signer) {
+  const c = cv.getContext('2d'), W = cv.width, H = cv.height, F = '"Noto Naskh Arabic","Amiri","Geeza Pro","Segoe UI",Tahoma,system-ui,sans-serif';
+  c.direction = 'rtl'; c.textAlign = 'center'; c.textBaseline = 'middle';
+  const g = c.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#160e42'); g.addColorStop(.55, '#2a1c85'); g.addColorStop(1, '#1a1150'); c.fillStyle = g; c.fillRect(0, 0, W, H);
+  for (let i = 0; i < 70; i++) { c.fillStyle = `rgba(255,236,170,${(0.15 + Math.random() * 0.5).toFixed(2)})`; c.beginPath(); c.arc(Math.random() * W, Math.random() * H, 1 + Math.random() * 2.4, 0, 7); c.fill(); }
+  const gold = (y0, y1) => { const l = c.createLinearGradient(0, y0, 0, y1); l.addColorStop(0, '#ffe9a3'); l.addColorStop(1, '#e0a52c'); return l; };
+  c.strokeStyle = gold(0, H); c.lineWidth = 8; c.strokeRect(46, 46, W - 92, H - 92); c.lineWidth = 2; c.strokeRect(70, 70, W - 140, H - 140);
+  [[70, 70], [W - 70, 70], [70, H - 70], [W - 70, H - 70]].forEach(([x, y]) => { c.fillStyle = '#ffd25a'; c.beginPath(); c.arc(x, y, 12, 0, 7); c.fill(); });
+  // moon + stars
+  c.fillStyle = gold(150, 270); c.beginPath(); c.arc(W / 2, 205, 58, 0, 7); c.fill(); c.fillStyle = '#231a6e'; c.beginPath(); c.arc(W / 2 + 26, 195, 52, 0, 7); c.fill();
+  c.fillStyle = '#ffe9a3'; [[W / 2 + 120, 190, 12], [W / 2 - 150, 170, 9], [W / 2 + 190, 230, 7]].forEach(([x, y, r]) => { c.beginPath(); for (let k = 0; k < 10; k++) { const a = k * Math.PI / 5 - Math.PI / 2, rr = k % 2 ? r / 2.4 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); } c.closePath(); c.fill(); });
+  c.fillStyle = gold(300, 400); c.font = `800 92px ${F}`; c.fillText('شهادة إنجاز', W / 2, 345);
+  c.fillStyle = '#d9d1ff'; c.font = `500 40px ${F}`; c.fillText('تُمنح هذه الشهادة إلى', W / 2, 450);
+  let fs = 120; c.font = `800 ${fs}px ${F}`; while (c.measureText(name).width > W - 380 && fs > 50) { fs -= 6; c.font = `800 ${fs}px ${F}`; }
+  c.fillStyle = '#fff'; c.fillText(name, W / 2, 580);
+  c.strokeStyle = gold(600, 640); c.lineWidth = 3; c.beginPath(); c.moveTo(W / 2 - 330, 650); c.lineTo(W / 2 + 330, 650); c.stroke();
+  c.fillStyle = '#ffe9a3'; c.font = `600 48px ${F}`;
+  const words = (reason || 'تقديرًا لاجتهاده ومثابرته على منصة ونس').split(' '), lines = []; let cur = '';
+  for (const w of words) { const t = cur ? cur + ' ' + w : w; if (c.measureText(t).width > W - 360 && cur) { lines.push(cur); cur = w; } else cur = t; } if (cur) lines.push(cur);
+  lines.slice(0, 3).forEach((l, k) => c.fillText(l, W / 2, 740 + k * 70));
+  c.fillStyle = '#d9d1ff'; c.font = `500 38px ${F}`; c.fillText('بارك الله فيك وزادك علمًا ونورًا', W / 2, 960);
+  c.font = `500 32px ${F}`; c.textAlign = 'right'; c.fillText(new Date().toLocaleDateString('ar-EG-u-nu-latn', { day: 'numeric', month: 'long', year: 'numeric' }), W - 150, 1040);
+  c.textAlign = 'left'; c.fillText(signer ? 'المعلّم: ' + signer : 'ونس', 150, 1040); c.textAlign = 'center';
+}
+
+// --- honor board (from data the teacher already sees) ---
+async function boardSheet() {
+  const [ov, db, en] = await Promise.all([sb.rpc('students_overview'), sb.rpc('teacher_dashboard'), enrolledIds(S.sub)]);
+  if (ov.error) return toast('مقدرتش أحمّل اللوحة');
+  const dm = {}; for (const x of db.data || []) dm[x.id] = x;
+  const all = ov.data.filter((x) => en.has(x.id)).map((x) => ({ ...x, ...(dm[x.id] || {}), memorized: x.memorized }));
+  all.sort((a, b) => (b.memorized + (b.learning || 0) * .3) - (a.memorized + (a.learning || 0) * .3));
+  const top = all.slice(0, 10), med = ['🥇', '🥈', '🥉'];
+  const act = (x) => (x.days_since == null ? 'لسه ماسمّعش' : x.days_since === 0 ? '🔥 سمّع النهارده' : x.days_since <= 2 ? '🔥 نشيط' : 'آخر تسميع من ' + arN(x.days_since) + ' يوم');
+  const s = sheet(`<h3>🏆 لوحة الشرف</h3><p class="rmnote" style="margin-top:0">مرتبة حسب الآيات المحفوظة. ⭐ = كل ٥٠ آية محفوظة.</p><div class="board">${top.length ? top.map((x, i) => `<div class="brow r${i}"><span class="bpos">${med[i] || arN(i + 1)}</span>${avatar(x, '', true)}<div class="bmid"><b>${esc(x.name)}</b><small>${act(x)}</small></div><div class="bsc"><b>${arN(x.memorized)}</b><small>آية</small><span class="bst">${'⭐'.repeat(Math.min(5, Math.floor(x.memorized / 50))) || '–'}</span></div></div>`).join('') : '<div class="empty">لسه مفيش طلاب</div>'}</div><button class="btn sec" id="cl">قفل</button>`);
+  s.querySelector('#cl').onclick = () => s.remove();
+}
+
+// --- install to home screen ---
+let DEFER = null; window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); DEFER = e; });
+function installSheet() {
+  if (DEFER) { DEFER.prompt(); DEFER.userChoice.finally(() => { DEFER = null; }); return; }
+  const steps = isIOS ? 'افتح ونس في Safari، دوس على زرار المشاركة (المربع اللي فيه سهم ⬆️) تحت، واختار «إضافة إلى الشاشة الرئيسية».' : 'من قائمة المتصفح (النقط التلاتة ⋮ فوق) اختار «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية».';
+  const s = sheet(`<h3>تثبيت ونس</h3><p style="line-height:1.9">${esc(steps)}</p><p class="rmnote">بعد التثبيت بيفتح زي أي تطبيق وبشاشة كاملة.</p><button class="btn" id="ok">تمام</button>`); s.querySelector('#ok').onclick = () => s.remove();
+}
+
+// --- offline audio for the Quran player ---
+const AUD = 'wanas-audio-v1'; let AUDHAVE = new Set(), AUDBLOB = null;
+async function audLoadKeys() { try { const c = await caches.open(AUD); AUDHAVE = new Set((await c.keys()).map((r) => r.url)); } catch {} }
+async function audSrc(u) { if (AUDHAVE.has(u)) { try { const c = await caches.open(AUD), r = await c.match(u); if (r) { if (AUDBLOB) URL.revokeObjectURL(AUDBLOB); AUDBLOB = URL.createObjectURL(await r.blob()); return AUDBLOB; } } catch {} } return u; }
+async function audDownload(urls, onp) { const c = await caches.open(AUD); let n = 0; for (const u of urls) { if (!AUDHAVE.has(u)) { const r = await fetch(u, { mode: 'cors' }); if (!r.ok) throw new Error('aud'); await c.put(u, r); AUDHAVE.add(u); } onp(++n); } }
+function audButton(s, num, total, urlFn, selEl) {
+  const host = s.querySelector('#qnow'); if (!host || !('caches' in window)) return;
+  const b = document.createElement('button'); b.className = 'btn sec audl'; b.style.cssText = 'margin:8px 0 0'; host.insertAdjacentElement('afterend', b);
+  const urls = () => Array.from({ length: total }, (_, k) => urlFn(k + 1));
+  const upd = () => { const have = urls().every((u) => AUDHAVE.has(u)); b.textContent = have ? '✅ محمّلة للسماع بدون نت' : '⬇ حمّل السورة للسماع بدون نت'; b.disabled = false; return have; };
+  audLoadKeys().then(upd); selEl.addEventListener('change', () => audLoadKeys().then(upd));
+  b.onclick = async () => { if (upd()) return; b.disabled = true; try { await audDownload(urls(), (n) => { b.textContent = 'بحمّل ' + arN(n) + ' من ' + arN(total) + '…'; }); } catch { toast('التحميل وقف، اتأكد من النت'); } upd(); };
+}
+
 boot();
 })();
