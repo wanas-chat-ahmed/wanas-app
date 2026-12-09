@@ -835,3 +835,21 @@ body{position:fixed;inset:0;width:100%;overflow:hidden}
 .vcs .vdeck{color:#2b1d3a}.vcs .vdi small{color:#7a6670}.vcs .vnote{color:#fff;opacity:.92}.vcs .vcard{color:#2b1d3a}.vcs .vend{color:#fff}.vcs .vend p{color:#fff;opacity:.9}.vcs .gbar.thick.eg{margin:0}
 .vcs .vend .btn,.vcs .vbody .btn{margin:0}.vcs .vend{padding-bottom:10px}
 label.field.rmrow{flex-direction:row;align-items:center;justify-content:space-between;gap:12px}.rmrow input[type=checkbox]{width:26px;height:26px;flex:none;accent-color:var(--v)}
+/* ---------- build 38: modern pass ---------- */
+.screen:has(#hmb) .wcard{background:linear-gradient(160deg,rgba(255,255,255,.96),rgba(240,234,255,.92));border:1px solid rgba(255,255,255,.55);box-shadow:0 18px 40px rgba(8,5,40,.38),inset 0 1px 0 #fff;border-radius:30px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.screen:has(#hmb) .wcard .tile{border-radius:22px;box-shadow:0 10px 22px rgba(36,26,99,.28)}
+.screen:has(#hmb) .cta.am{height:58px;border-radius:20px;background:linear-gradient(135deg,#ffd45a,#ffab1a);box-shadow:0 10px 24px rgba(255,171,26,.38),inset 0 1px 0 rgba(255,255,255,.6);letter-spacing:.2px}
+.screen:has(#hmb) .cta.am:active{transform:scale(.98);box-shadow:0 4px 12px rgba(255,171,26,.3)}
+.screen:has(#hmb) .wgoal{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);box-shadow:0 12px 30px rgba(8,5,40,.3);border-radius:28px;color:#fff;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.screen:has(#hmb) .wgh b{color:#fff}.screen:has(#hmb) .wgb{background:rgba(255,255,255,.16);color:#fff}
+.screen:has(#hmb) .wgd i{background:rgba(255,255,255,.14)}.screen:has(#hmb) .wgd.on i{background:linear-gradient(150deg,#34e0a8,#10b981);box-shadow:0 4px 12px rgba(16,185,129,.45)}
+.screen:has(#hmb) .wgd.now i{box-shadow:0 0 0 2px rgba(255,255,255,.9)}.screen:has(#hmb) .wgd small{color:#cfc6f5}.screen:has(#hmb) .wgt{color:#cfc6f5}.screen:has(#hmb) .wgt.ok{color:#6ff0c3}
+.screen:has(#hmb) .card2.plat{background:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.06));border:1px solid rgba(255,255,255,.18);color:#fff;box-shadow:0 12px 30px rgba(8,5,40,.3);border-radius:26px}
+.screen:has(#hmb) .card2.plat small,.screen:has(#hmb) .card2.plat span{color:#cfc6f5}
+.gcard{border-radius:24px!important;box-shadow:0 14px 28px rgba(36,26,99,.2),inset 0 1px 0 rgba(255,255,255,.25)!important}
+.vdeck,.brow,.vcard{border:1px solid rgba(255,255,255,.5)}
+.vopt{border-radius:20px;box-shadow:0 6px 14px rgba(120,50,0,.12);border:0}
+.vgo{box-shadow:0 8px 16px rgba(240,119,29,.35)}
+.sheet:not(.full) .in{border-radius:28px 28px 0 0}
+.btn{border-radius:18px}
+.lrow{border:1px solid rgba(110,80,200,.08)}
