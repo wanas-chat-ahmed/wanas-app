@@ -1,6 +1,32 @@
-// ونس service worker: Web Push only. It caches nothing, so it can never serve a stale build.
+// ونس service worker: Web Push + a network-first shell cache.
+// Online it always returns the network answer, so a build can never be served stale.
+// The cache is only a fallback for when the network is gone (offline or a dead connection).
+const SHELL = 'wanas-shell-v1';
 self.addEventListener('install', () => self.skipWaiting());
-self.addEventListener('activate', (e) => e.waitUntil(self.clients.claim()));
+self.addEventListener('activate', (e) => e.waitUntil((async () => {
+  const keys = await caches.keys();
+  await Promise.all(keys.filter((k) => k.indexOf('wanas-shell-') === 0 && k !== SHELL).map((k) => caches.delete(k)));
+  await self.clients.claim();
+})()));
+self.addEventListener('fetch', (e) => {
+  const req = e.request;
+  if (req.method !== 'GET') return;
+  let url; try { url = new URL(req.url); } catch { return; }
+  if (url.origin !== self.location.origin) return; // Supabase, the CDN, recitation audio: untouched
+  if (req.headers.has('range')) return;            // media range requests: untouched
+  e.respondWith((async () => {
+    try {
+      const res = await fetch(req);
+      if (res && res.ok && res.type === 'basic') { const c = await caches.open(SHELL); c.put(req, res.clone()).catch(() => {}); }
+      return res;
+    } catch (err) {
+      const hit = await caches.match(req, { ignoreSearch: true });
+      if (hit) return hit;
+      if (req.mode === 'navigate') { const shell = (await caches.match('index.html')) || (await caches.match('./')); if (shell) return shell; }
+      return new Response('', { status: 504, statusText: 'offline' });
+    }
+  })());
+});
 self.addEventListener('push', (e) => {
   let d = {}; try { d = e.data ? e.data.json() : {}; } catch {}
   const call = d.kind === 'call';
