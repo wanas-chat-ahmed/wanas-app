@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 // ---------- self-update: version.json is fetched uncached; a newer build reloads this one ----------
-const BUILD = '39';
+const BUILD = '40';
 (() => { let tm; document.addEventListener('click', () => { document.body.classList.add('nav'); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove('nav'), 900); }, true); })();
 const IC = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.p[n]}</svg>`;
 IC.p = {"cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "chat": "<path d=\"M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.2-4.2\"/>", "phone": "<path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z\"/>", "palette": "<path d=\"M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14.5\" cy=\"7.5\" r=\".8\"/>", "cam": "<path d=\"M4 8h3l1.5-2h7L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "back": "<path d=\"M9 5l7 7-7 7\"/>"};
@@ -196,6 +196,7 @@ async function loadMe() {
   const { data: u } = await sb.auth.getUser();
   if (!u?.user) return null;
   const { data, error } = await sb.from('profiles').select('*').eq('id', u.user.id).single();
+  if (error && /0 rows|no rows|PGRST116/i.test(error.message || '')) return null; // a signed-in identity with no Wanas profile yet
   fail(error); return meOf(data);
 }
 async function refreshContacts() {
@@ -235,7 +236,24 @@ function render() {
   return renderHome();
 }
 
-function renderAuth(mode = 'login') {
+// ---------- build 40: Sign in with Google ----------
+// The Google identity is linked to the existing Wanas account, so a Google sign-in opens the same account
+// (same students, lessons, chats). An account that has no Wanas profile is signed straight back out.
+async function googleSignIn() {
+  const btn = document.getElementById('gb'); if (btn) btn.disabled = true;
+  try {
+    const { error } = await sb.auth.signInWithOAuth({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    if (error) throw error;
+  } catch (e) { if (btn) btn.disabled = false; toast('دخول جوجل مش متاح دلوقتي، استخدم الـ ID'); }
+}
+async function linkGoogle() {
+  try {
+    const { error } = await sb.auth.linkIdentity({ provider: 'google', options: { redirectTo: location.origin + location.pathname } });
+    if (error) throw error;
+  } catch (e) { toast('الربط مش متاح دلوقتي'); }
+}
+
+function renderAuth(mode = 'login', note = '') {
   window.__authMode = mode;
   $app.innerHTML = `
   <div class="screen auth"><div class="card">
@@ -245,11 +263,14 @@ function renderAuth(mode = 'login') {
       ${mode === 'signup' ? '<label class="field"><span>اسمك</span><input id="name" maxlength="40" required></label>' : ''}
       <label class="field"><span>ونس ID (إنجليزي)</span><input id="wid" dir="ltr" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="20" required placeholder="ahmed.m"></label>
       <label class="field"><span>الباسورد</span><input id="pw" type="password" dir="ltr" minlength="6" required></label>
-      <div class="err" id="err"></div>
+      <div class="err" id="err">${esc(note)}</div>
       <button class="btn" id="go">${mode === 'login' ? 'دخول' : 'إنشاء حساب'}</button>
     </form>
+    <div class="orln"><i></i><span>أو</span><i></i></div>
+    <button class="btn gbtn" id="gb"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.5-4.2 6.6-10.2 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.9l-7.6-5.9c-2 1.4-4.8 2.4-8 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg> دخول بجيميل</button>
     <button class="link" id="sw">${mode === 'login' ? 'معاكش حساب؟ اعمل واحد' : 'عندي حساب، دخول'}</button>
   </div></div>`;
+  document.getElementById('gb').onclick = googleSignIn;
   document.getElementById('sw').onclick = () => renderAuth(mode === 'login' ? 'signup' : 'login');
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
@@ -386,6 +407,7 @@ async function renderAcct() {
   $app.innerHTML = `<div class="screen acctl"><div class="wrap scr"><div class="ahero"><svg class="hscene"><use href="#night"/></svg><div class="aowl">${FLY.replace('howl fly float', 'cowl')}</div><div class="aprof2">${avatar(S.me)}<div class="anm"><b>${esc(S.me.name)}</b><span class="idbox sm">${esc(S.me.wanasId)}</span></div></div></div>
     <div class="hbody"><div class="astats"><div><b>${arN(st.streak)}</b><small>أيام ورا بعض</small></div><div><b>${arN(st.stars)}</b><small>نجوم</small></div><div><b>${arN(st.units)}</b><small>أجزاء</small></div></div>
     <button class="lrow" id="a1">${I('user')}<span>بياناتي والأمان</span>${I('chev', 'cv')}</button>
+    <button class="lrow" id="a8">${I('user')}<span>ربط جوجل بحسابك</span>${I('chev', 'cv')}</button>
     <button class="lrow" id="a2">${I('bell')}<span>الإشعارات</span><em id="a2s">${S.pushOn ? 'شغّالة' : 'مقفولة'}</em></button>
     <button class="lrow" id="a5">${I('bell')}<span>تذكير يومي بالمذاكرة</span><em id="a5s">${rmGet().on ? esc(rmGet().t) : 'مقفول'}</em></button>
     <button class="lrow" id="a6">${I('trophy')}<span>شهادة إنجاز</span>${I('chev', 'cv')}</button>
@@ -394,6 +416,7 @@ async function renderAcct() {
     <button class="lrow danger" id="a4">${I('out')}<span>تسجيل خروج</span></button></div></div>${tabbar()}</div>`;
   bindTabs();
   document.getElementById('a1').onclick = profileSheet;
+  document.getElementById('a8').onclick = linkGoogle;
   document.getElementById('a2').onclick = async () => { if (S.pushOn) await disablePush(); else await enablePush(); const e = document.getElementById('a2s'); if (e) e.textContent = S.pushOn ? 'شغّالة' : 'مقفولة'; };
   document.getElementById('a3').onclick = () => { if (S.isTeacher) { if (!(S.subs || []).length) loadSubs().then(newSubjectSheet); else newSubjectSheet(); } else openMyPlatform(); };
   document.getElementById('a4').onclick = logout;
@@ -2292,8 +2315,20 @@ window.__nav = { NAV, navLayers, openViewer, statsSheet, usersSheet };
 new MutationObserver(() => { clearTimeout(navT); navT = setTimeout(navSync, 30); }).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class'] });
 async function boot() {
   document.body.insertAdjacentHTML('afterbegin', SPRITE);
+  // coming back from Google: supabase-js reads the session out of the URL, which can land a tick after load
+  if (/[?#].*(access_token=|code=|error_description=)/.test(location.href)) {
+    for (let i = 0; i < 24; i++) { const { data } = await sb.auth.getSession(); if (data && data.session) break; await new Promise((r) => setTimeout(r, 150)); }
+  }
   try { S.me = await loadMe(); } catch (e) { if (e.message === 'net') { $app.innerHTML = '<div class="empty">مفيش اتصال… <button class="link" onclick="location.reload()">جرّب تاني</button></div>'; return; } S.me = null; }
-  if (!S.me) return renderAuth();
+  if (!S.me) {
+    let sess = null; try { sess = (await sb.auth.getSession()).data.session; } catch {}
+    if (sess) { // a Google identity with no Wanas profile behind it: never leave it half signed in
+      try { await sb.auth.signOut(); } catch {}
+      history.replaceState(null, '', location.pathname);
+      return renderAuth('login', 'الحساب ده مش مربوط بحساب ونس. دخول بالـ ID والباسورد، وبعد كده اربط جوجل من حسابك.');
+    }
+    return renderAuth();
+  }
   await loadWallpapers(); S.isAdmin = (await sb.rpc('is_admin')).data === true; S.isTeacher = (await sb.rpc('is_teacher')).data === true; setupRealtime(); await refreshContacts(); await loadMutes(); await loadBlocks(); render();
   initPush();
   const qp = new URLSearchParams(location.search), q = qp.get('chat'), qc = qp.get('call');
