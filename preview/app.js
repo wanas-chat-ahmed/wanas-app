@@ -940,7 +940,7 @@ const qpKey = () => 'qp_' + ((S.me && S.me.id) || 'x');
 const qpGet = () => { try { return JSON.parse(localStorage.getItem(qpKey()) || '{}'); } catch { return {}; } };
 const qpPut = (k, v) => { const g = qpGet(); g[k] = v; localStorage.setItem(qpKey(), JSON.stringify(g)); };
 function qpUnits(n) { const u = []; for (let a = 1; a <= n; a += 4) u.push([a, Math.min(n, a + 3)]); if (u.length > 1) { const l = u[u.length - 1]; if (l[1] === l[0]) { u.pop(); u[u.length - 1][1] = n; } } return u; }
-const uiAr = (s) => String(s == null ? '' : s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+const uiAr = (s) => String(s == null ? '' : s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\u0671/g, '\u0627');
 const qpNm = (num) => uiAr(((S.qs || []).find((x) => x.num === num) || {}).name_ar) || 'سورة ' + num;
 const qpRec = () => localStorage.getItem('wanas_rec') || RECS[0][0];
 const qpUrl = (num, a) => `https://everyayah.com/data/${qpRec()}/${String(num).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`;
