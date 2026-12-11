@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 // ---------- self-update: version.json is fetched uncached; a newer build reloads this one ----------
-const BUILD = '41';
+const BUILD = '42';
 (() => { let tm; document.addEventListener('click', () => { document.body.classList.add('nav'); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove('nav'), 900); }, true); })();
 const IC = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.p[n]}</svg>`;
 IC.p = {"cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "chat": "<path d=\"M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.2-4.2\"/>", "phone": "<path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z\"/>", "palette": "<path d=\"M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14.5\" cy=\"7.5\" r=\".8\"/>", "cam": "<path d=\"M4 8h3l1.5-2h7L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "back": "<path d=\"M9 5l7 7-7 7\"/>"};
@@ -257,7 +257,9 @@ async function linkGoogle() {
 
 // ---------- build 41: الحلقة (دخول بلينك) + خطة النهارده ----------
 function joinSheet(id) {
-  const s = sheet(`<h3>انضم لحلقة</h3><p style="color:var(--mu);margin:0 0 14px">هتشوف دروس المعلم، وهو يتابع حفظك.</p><div class="err" id="jerr"></div><button class="btn" id="jgo">انضم</button><button class="btn sec" id="jno">مش دلوقتي</button>`);
+  const qs = new URLSearchParams(location.search), n0 = qs.get('n') || '', t0 = qs.get('t') || '';
+  const s = sheet(`<h3>انضم لحلقة${n0 ? ' ' + esc(n0) : ''}</h3><p style="color:var(--mu);margin:0 0 10px">هتشوف دروس المعلم، وهو يتابع حفظك.</p><div id="jwho" style="font-size:15px;font-weight:800;color:var(--vt);margin:0 0 12px">${t0 ? 'المعلم: ' + esc(t0) : ''}</div><div class="err" id="jerr"></div><button class="btn" id="jgo">انضم</button><button class="btn sec" id="jno">مش دلوقتي</button>`);
+  if (!n0) { (async () => { try { const { data } = await sb.from('subjects').select('id,name,teacher_id').eq('id', +id).maybeSingle(); if (!data) return; const h = s.querySelector('h3'); if (h && data.name) h.textContent = 'انضم لحلقة ' + data.name; if (data.teacher_id) { const { data: p } = await sb.from('profiles').select('name').eq('id', data.teacher_id).maybeSingle(); if (p && p.name) s.querySelector('#jwho').textContent = 'المعلم: ' + p.name; } } catch {} })(); }
   s.querySelector('#jno').onclick = () => { s.remove(); history.replaceState(null, '', location.pathname); };
   s.querySelector('#jgo').onclick = async () => {
     const b = s.querySelector('#jgo'), e = s.querySelector('#jerr'); b.disabled = true; e.textContent = 'لحظة…';
@@ -270,7 +272,7 @@ function joinSheet(id) {
 }
 async function shareHalaqa() {
   const sub = curSub(); if (!sub) return;
-  const url = location.origin + location.pathname + '?join=' + sub.id;
+  const url = location.origin + location.pathname + '?join=' + sub.id + '&n=' + encodeURIComponent(sub.name || 'القرآن') + (sub.teacher_name ? '&t=' + encodeURIComponent(sub.teacher_name) : '');
   const text = 'انضم لحلقة ' + (sub.name || 'القرآن') + ' على ونس: ' + url;
   try {
     if (navigator.share) { await navigator.share({ text }); return; }
@@ -287,7 +289,7 @@ function dailyPlan() {
   if (!next && !due.length && (typeof QTX !== 'undefined' && QTX)) return '';
   return `<div class="dplan"><div class="dph">خطة النهارده</div>
     ${`<button class="dpb" id="dnew"><b>درس جديد</b><small>${next && (S.qs || []).length ? esc(qpNm(next[0])) : 'ابدأ من هنا'}</small></button>`}
-    ${due.length ? `<button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${due.length === 1 ? 'آية' : 'آيات'}</small></button>` : ''}</div>`;
+    ${due.length ? `<button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${ayWord(due.length)}</small></button>` : ''}</div>`;
 }
 
 function renderAuth(mode = 'login', note = '') {
@@ -570,7 +572,7 @@ async function enrolledIds(subId) { if (typeof subId !== 'number') return new Se
 const SJS = { todo: ['لسه', '#9ca3af'], learning: ['بيتعلم', '#f59e0b'], done: ['خلص', '#16a34a'] };
 const SJV = { new: ['جديدة', '#9ca3af'], learning: ['بحفظها', '#f59e0b'], known: ['أعرفها', '#16a34a'] };
 const sjNext = (m, k) => { const ks = Object.keys(m); return ks[(ks.indexOf(k) + 1) % ks.length]; };
-const sjTab = (t, k, on) => `<button class="sjt" data-t="${k}" style="flex:1;border:0;border-radius:14px;padding:8px 4px;font-size:14px;background:${on ? 'var(--v)' : 'var(--chip)'};color:${on ? '#fff' : 'var(--v)'}">${t}</button>`;
+const sjTab = (t, k, on) => `<button class="sjt" data-t="${k}" style="flex:1;border:0;border-radius:14px;padding:8px 4px;font-size:14px;background:${on ? 'var(--v)' : 'var(--chip)'};color:${on ? '#fff' : 'var(--vt)'}">${t}</button>`;
 const sjBadge = (m, k) => `<span style="display:inline-block;border-radius:10px;padding:2px 9px;font-size:12px;color:#fff;background:${m[k][1]}">${m[k][0]}</span>`;
 async function genericHome(sub, tab = 'students') {
   const box = document.getElementById('qbody'); if (!box) return;
@@ -604,7 +606,7 @@ async function genericHome(sub, tab = 'students') {
   const late = (x) => !x || x.days_since == null || x.days_since >= 7;
   box.innerHTML = `${tabs}<div class="list">${list.map((s) => { const o = om[s.id] || {}; return `<div class="row" data-id="${s.id}" data-n="${esc(s.name)}">${avatar(s, '', true)}<div class="mid"><div class="nm">${esc(s.name)}</div>
     <div class="ls">دروس ${arN(o.lessons_done || 0)}/${arN(o.lessons_total || 0)} · كلمات ${arN(o.vocab_known || 0)}/${arN(o.vocab_total || 0)}${o.avg_grade != null ? ' · متوسط ' + arN(Number(o.avg_grade).toFixed(1)) + '/10' : ''}</div>
-    <div style="font-size:12px;color:${late(o) ? '#dc2626' : 'var(--mu)'}">${o.days_since == null ? 'لسه مفيش جلسة' : o.days_since === 0 ? 'جلسة النهارده' : 'آخر جلسة من ' + arN(o.days_since) + ' يوم'}</div></div><button class="btn" data-chat="${s.id}" style="width:auto;padding:6px 12px;margin:0;display:inline-flex;align-items:center">${IC('chat')}</button></div>`; }).join('') || '<div class="empty">لسه مفيش طلاب في المادة دي. دوس ＋ وضيف طالب بالـ ونس ID بتاعه.</div>'}</div><button class="fab" id="qadd" title="إضافة طالب">${IC('plus')}</button>`;
+    <div style="font-size:12px;color:${late(o) ? '#dc2626' : 'var(--mu)'}">${o.days_since == null ? 'لسه مفيش جلسة' : o.days_since === 0 ? 'جلسة النهارده' : 'آخر جلسة من ' + arN(o.days_since) + ' يوم'}</div></div><button class="btn" data-chat="${s.id}" style="width:auto;padding:6px 12px;margin:0;display:inline-flex;align-items:center">${IC('chat')}</button></div>`; }).join('') || '<div class="empty">لسه مفيش طلاب في المادة دي. دوس ＋ وضيف طالب بالـ ونس ID بتاعه.</div>'}</div><div style="padding:10px 14px 16px"><button class="btn" id="qadd" style="margin:0">＋ ضيف طالب</button></div>`;
   bind();
   box.querySelectorAll('[data-chat]').forEach((b) => (b.onclick = async (e) => { e.stopPropagation(); openChat(b.dataset.chat); }));
   box.querySelectorAll('.row').forEach((r) => (r.onclick = () => sjStudent(sub, r.dataset.id, r.dataset.n, true)));
@@ -890,7 +892,7 @@ function openGrammar() {
   const s = sheet('<div></div>'); s.classList.add('full', 'eng');
   const draw = () => {
     const gp = gpGet(), done = GR.filter((x) => gp[x.id]).length, xp = GR.reduce((n, x) => n + (gp[x.id] ? gp[x.id].best * 10 : 0), 0), cur = GR.findIndex((x) => !gp[x.id]);
-    const items = GR.map((x, i) => { const p = gp[x.id]; return { i, n: arN(i + 1), st: p ? 'dn' : i === cur ? 'nx' : 'td', t: esc(x.t), s: 'المستوى ' + x.lv + (p ? ' · ' + arN(p.best) + '/' + arN(p.total) : ' · ' + arN(x.q.length) + ' تمارين'), stars: p ? (p.best === p.total ? 3 : p.best >= p.total * 0.6 ? 2 : 1) : null }; });
+    const items = GR.map((x, i) => { const p = gp[x.id]; return { i, n: arN(i + 1), st: p ? 'dn' : i === cur ? 'nx' : 'td', t: bidi(x.t), s: 'المستوى ' + x.lv + (p ? ' · ' + arN(p.best) + '/' + arN(p.total) : ' · ' + arN(x.q.length) + ' تمارين'), stars: p ? (p.best === p.total ? 3 : p.best >= p.total * 0.6 ? 2 : 1) : null }; });
     s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>قواعد الإنجليزي</h3><span class="xpc">${I('bolt')} ${arN(xp)} XP</span></div><div class="qpscroll"><div class="engh"><div class="engw" dir="ltr">English</div><div class="qps">${arN(done)} من ${arN(GR.length)} درس خلصت</div><div class="gbar thick eg"><i style="width:${Math.round(done / GR.length * 100)}%"></i></div></div>${pathHtml(items)}</div>`;
     s.querySelector('#cl').onclick = () => s.remove();
     s.querySelectorAll('.pn').forEach((r) => (r.onclick = () => grammarLesson(+r.dataset.i, draw)));
@@ -906,7 +908,7 @@ function grammarLesson(i, onDone) {
     const st = steps[k], pct = Math.round(k / (steps.length - 1) * 100);
     let body = '', foot = '';
     if (st.t === 'c') {
-      body = `<div class="gh">${esc(st.c.h)}</div><div class="gp" dir="auto">${esc(st.c.p).replace(/\n/g, '<br>')}</div>${st.c.ex.map(([e, a]) => `<div class="gex"><div dir="ltr" style="font-weight:700">${esc(e)}</div>${a ? `<div style="color:var(--mu);font-size:15px">${esc(a)}</div>` : ''}</div>`).join('')}`;
+      body = `<div class="gh">${bidi(st.c.h)}</div><div class="gp" dir="auto">${bidi(st.c.p).replace(/\n/g, '<br>')}</div>${st.c.ex.map(([e, a]) => `<div class="gex"><div dir="ltr" style="font-weight:700">${esc(e)}</div>${a ? `<div style="color:var(--mu);font-size:15px">${esc(a)}</div>` : ''}</div>`).join('')}`;
       foot = '<button class="btn" id="nx">كمّل</button>';
     } else if (st.t === 'q') {
       body = `<div class="osay">${owlSvg()}<div class="ob"><b>اختار الإجابة الصح</b><small>خد وقتك</small></div></div><div class="gq" dir="ltr">${esc(st.q.q)}</div>${st.q.o.map((o, j) => `<button class="gopt" data-j="${j}" dir="ltr">${esc(o)}</button>`).join('')}<div id="gfb"></div>`;
@@ -942,6 +944,12 @@ const qpPut = (k, v) => { const g = qpGet(); g[k] = v; localStorage.setItem(qpKe
 function qpUnits(n) { const u = []; for (let a = 1; a <= n; a += 4) u.push([a, Math.min(n, a + 3)]); if (u.length > 1) { const l = u[u.length - 1]; if (l[1] === l[0]) { u.pop(); u[u.length - 1][1] = n; } } return u; }
 const uiAr = (s) => String(s == null ? '' : s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\u0671/g, '\u0627');
 const qpNm = (num) => uiAr(((S.qs || []).find((x) => x.num === num) || {}).name_ar) || 'سورة ' + num;
+const ayWord = (n) => (n === 1 ? 'آية' : n === 2 ? 'آيتان' : n <= 10 ? 'آيات' : 'آية');
+const arD = (s) => String(s == null ? '' : s).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
+const bidi = (s) => { const parts = []; let out = esc(String(s == null ? '' : s));
+  out = out.replace(/\([A-Za-z][^()]*\)/g, (m) => { parts.push(m); return '\u0001' + (parts.length - 1) + '\u0001'; });
+  out = out.replace(/[A-Za-z][A-Za-z0-9 .,'\/&:;!?…-]*/g, (m) => { parts.push(m); return '\u0001' + (parts.length - 1) + '\u0001'; });
+  return out.replace(/\u0001(\d+)\u0001/g, (_, i) => '<bdi dir="ltr">' + parts[+i] + '</bdi>'); };
 const qpRec = () => localStorage.getItem('wanas_rec') || RECS[0][0];
 const qpUrl = (num, a) => `https://everyayah.com/data/${qpRec()}/${String(num).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`;
 function qNorm(t) { return String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064A\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -1109,7 +1117,7 @@ async function openQPractice(startNum) {
     const chips = QP_ORDER.map((m) => { const ix = L.map((x, i) => i).filter((i) => L[i].num === m), all = ix.every((i) => (g[L[i].num + ':' + L[i].a] || {}).stars); return `<button class="sc ${m === num ? 'sel' : ''} ${all ? 'ok' : ''}" data-n="${m}"><span class="medl"><svg><use href="#medal"/></svg><b>${all ? I('check') : arN(m)}</b></span><small>${esc(qpNm(m))}</small></button>`; }).join('');
     const items = idx.map((i, k) => { const x = L[i], p = g[x.num + ':' + x.a], nxt = i === cur; return { i, n: arN(k + 1), st: p && p.stars ? 'dn' : nxt ? 'nx' : 'td', t: 'الدرس ' + arN(k + 1), s: 'آيات <span dir="ltr">' + arN(x.a) + '–' + arN(x.b) + '</span>', stars: p && p.stars }; });
     const nextNum = QP_ORDER[QP_ORDER.indexOf(num) + 1];
-    s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>تدريب الحفظ</h3></div><div class="qpscroll"><div class="chips">${chips}</div><div class="qph"><div class="qpn">${esc(qpNm(num))}</div><div class="qps">${arN(X.s[num].length)} آية · ${arN(done)} من ${arN(idx.length)} درس</div><button class="rdbtn" id="rd">${I('book')} اقرأ السورة</button></div>${pathHtml(items)}${nextNum ? `<button class="nxs" data-n="${nextNum}">السورة اللي بعدها: ${esc(qpNm(nextNum))} ${I('chev')}</button>` : ''}<div class="qnote dk">التدريب ده مساعد للطالب. المحفوظ الرسمي بيعتمده المعلم في التسميع.<br>نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل (tanzil.net)</a> · الصوت: <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a><details style="margin-top:6px"><summary>حقوق النص</summary><pre style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px">${esc(X.notice)}</pre></details></div></div>`;
+    s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>تدريب الحفظ</h3></div><div class="qpscroll"><div class="chips">${chips}</div><div class="qph"><div class="qpn">${esc(qpNm(num))}</div><div class="qps">${arN(X.s[num].length)} ${ayWord(X.s[num].length)} · ${arN(done)} من ${arN(idx.length)} درس</div><button class="rdbtn" id="rd">${I('book')} اقرأ السورة</button></div>${pathHtml(items)}${nextNum ? `<button class="nxs" data-n="${nextNum}">السورة اللي بعدها: ${esc(qpNm(nextNum))} ${I('chev')}</button>` : ''}<div class="qnote dk">التدريب ده مساعد للطالب. المحفوظ الرسمي بيعتمده المعلم في التسميع.<br>نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل (tanzil.net)</a> · الصوت: <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a><details style="margin-top:6px"><summary>حقوق النص</summary><pre style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px">${esc(X.notice)}</pre></details></div></div>`;
     s.querySelector('#cl').onclick = () => s.remove();
     s.querySelectorAll('.pn').forEach((r) => (r.onclick = () => run(+r.dataset.i)));
     s.querySelectorAll('.sc,.nxs').forEach((b) => (b.onclick = () => { S.qpOpen = +b.dataset.n; draw(); }));
@@ -1131,8 +1139,8 @@ async function loadMq(num) {
 async function mushafList(box) {
   box.innerHTML = '<div class="sk"><i></i><i></i><i></i></div>';
   try { await loadSurahs(); } catch { box.innerHTML = '<div class="empty">مقدرتش أحمّل البيانات، جرّب تاني</div>'; return; }
-  const rows = S.qs.map((x) => `<button class="mrow" data-n="${x.num}"><span class="medl"><svg><use href="#medal"/></svg><b>${arN(x.num)}</b></span><span class="mnm">${esc(x.name_ar)}</span><small>${arN(x.ayahs)} آية</small></button>`).join('');
-  box.innerHTML = `<div class="pad"><div class="mhd"><b>المصحف الشريف</b><small>${arN(S.qs.length)} سورة</small></div><div class="mlist">${rows}</div><div class="mcr">نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل (tanzil.net)</a> · رخصة CC BY 3.0 · النص الأصلي بدون أي تعديل</div></div>`;
+  const rows = S.qs.map((x) => `<button class="mrow" data-n="${x.num}"><span class="medl"><svg><use href="#medal"/></svg><b>${arN(x.num)}</b></span><span class="mnm">${esc(x.name_ar)}</span><small>${arN(x.ayahs)} ${ayWord(x.ayahs)}</small></button>`).join('');
+  box.innerHTML = `<div class="pad"><div class="mhd"><b>المصحف الشريف</b><small>${arN(S.qs.length)} سورة</small></div><div class="mlist">${rows}</div></div><details class="mcr"><summary>مصادر وترخيص الكلمات</summary><div>نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل (tanzil.net)</a> · رخصة CC BY 3.0 · النص الأصلي بدون أي تعديل</div></details>`;
   box.querySelectorAll('.mrow').forEach((b) => (b.onclick = async () => {
     const n = +b.dataset.n; b.classList.add('ld');
     try { const X = await loadMq(n); openQReader(n, { s: X.s }, true); } catch { toast('مقدرتش أفتح السورة، جرّب تاني'); }
@@ -1166,7 +1174,7 @@ const BSM = 'بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِ
 function openQReader(num, X, mush) {
   const s = sheet('<div></div>'); s.classList.add('full', 'qread'); const tx = X.s[num], au = new Audio(); au.preload = 'auto'; let cur = 0, on = false;
   const body = tx.map((t, i) => { let a = t; if (i === 0 && num !== 1 && a.startsWith(BSM)) a = a.slice(BSM.length).trim(); return `<span class="ay" data-a="${i + 1}">${esc(a)} <span class="rs"><b>${arN(i + 1)}</b></span></span> `; }).join('');
-  s.querySelector('.in').innerHTML = `<div class="qrh"><button class="rdb xb" id="cl">${I('x')}</button><div class="qrk">${arN(tx.length)} آية</div><div class="qrt">${esc(qpNm(num))}</div>${num !== 1 && num !== 9 ? `<div class="qrb">${BSM}</div>` : ''}</div><div class="qrbody"><div class="qrtext">${body}</div><div class="qrsp"></div></div><div class="qrbar"><button class="qrp" id="pl">${I('play', 'fillw')}</button><div class="qrw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="qrm" id="tr">تدريب</button></div>`;
+  s.querySelector('.in').innerHTML = `<div class="qrh"><button class="rdb xb" id="cl">${I('x')}</button><div class="qrk">${arN(tx.length)} ${ayWord(tx.length)}</div><div class="qrt">${esc(qpNm(num))}</div>${num !== 1 && num !== 9 ? `<div class="qrb">${BSM}</div>` : ''}</div><div class="qrbody"><div class="qrtext">${body}</div><div class="qrsp"></div></div><div class="qrbar"><button class="qrp" id="pl">${I('play', 'fillw')}</button><div class="qrw"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><button class="qrm" id="tr">تدريب</button></div>`;
   const spans = [...s.querySelectorAll('.ay')], pl = s.querySelector('#pl'), bar = s.querySelector('.qrbar');
   const mark = (a) => { spans.forEach((x) => x.classList.toggle('now', +x.dataset.a === a)); const e = spans[a - 1]; if (e) e.scrollIntoView({ block: 'center', behavior: 'smooth' }); };
   const stop = () => { on = false; au.pause(); bar.classList.remove('on'); pl.innerHTML = I('play', 'fillw'); };
@@ -1480,7 +1488,7 @@ async function surahSheet(sid, name, teacher, num) {
   if (error) return toast('مقدرتش أحمّل السورة');
   const st = {}; for (const r of data) st[r.ayah] = r.status;
   let cells = ''; for (let a = 1; a <= q.ayahs; a++) { const c = st[a] ? QST[st[a]][1] : 'var(--trk)'; cells += `<span data-a="${a}" style="display:inline-block;min-width:30px;text-align:center;padding:4px 2px;margin:2px;border-radius:6px;font-size:12px;background:${c};color:${st[a] ? '#fff' : '#444'}">${arN(a)}</span>`; }
-  const s = sheet(`<h3>${esc(q.name_ar)} · ${arN(q.ayahs)} آية</h3><div style="background:var(--vl);border-radius:16px;padding:10px;margin-bottom:10px"><select id="qr" style="width:100%;padding:8px;border-radius:10px;margin-bottom:8px">${RECS.map((r) => `<option value="${r[0]}">${r[1]}</option>`).join('')}</select><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="qpl" style="flex:1;margin:0">▶ استمع للسورة</button><label style="font-size:13px;white-space:nowrap"><input type="checkbox" id="qrep"> كرّر الآية</label></div><div id="qnow" style="font-size:13px;color:var(--vt);margin-top:6px;min-height:16px"></div><div style="font-size:11px;color:var(--mu)">اضغط على رقم الآية عشان تسمعها. الصوت من everyayah.com</div></div><div style="max-height:34vh;overflow:auto;direction:rtl">${cells}</div>
+  const s = sheet(`<h3>${esc(q.name_ar)} · ${arN(q.ayahs)} ${ayWord(q.ayahs)}</h3><div style="background:var(--vl);border-radius:16px;padding:10px;margin-bottom:10px"><select id="qr" style="width:100%;padding:8px;border-radius:10px;margin-bottom:8px">${RECS.map((r) => `<option value="${r[0]}">${r[1]}</option>`).join('')}</select><div style="display:flex;gap:8px;align-items:center"><button class="btn" id="qpl" style="flex:1;margin:0">▶ استمع للسورة</button><label style="font-size:13px;white-space:nowrap"><input type="checkbox" id="qrep"> كرّر الآية</label></div><div id="qnow" style="font-size:13px;color:var(--vt);margin-top:6px;min-height:16px"></div><div style="font-size:11px;color:var(--mu)">اضغط على رقم الآية عشان تسمعها. الصوت من everyayah.com</div></div><div style="max-height:34vh;overflow:auto;direction:rtl">${cells}</div>
     ${teacher ? `<div style="display:flex;gap:8px;align-items:center;margin:12px 0"><label style="flex:1">من آية<input id="rf" type="number" min="1" max="${q.ayahs}" value="1" style="width:100%"></label><label style="flex:1">لآية<input id="rt" type="number" min="1" max="${q.ayahs}" value="${q.ayahs}" style="width:100%"></label></div>
     <div class="err" id="aerr"></div>
     <button class="btn" data-s="memorized" style="background:${QST.memorized[1]}">محفوظ</button>
@@ -1577,8 +1585,8 @@ function openPray() {
     const nf = prFmt(st.nt, tz);
     s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl" aria-label="قفل">${I('x')}</button><h3>مواقيت الصلاة</h3><button class="pcity" id="pc">${esc(c[0])} ▾</button></div>
     <div class="prscroll"><div class="orb"></div>
-    <div class="phero"><small>الصلاة الجاية</small><h2>${PR_NAMES[st.next]}</h2><div class="pcd" id="pcd" dir="ltr">00:00:00</div><div class="pat">الساعة <b dir="ltr">${nf.t}</b> ${nf.ap}</div></div>
-    <div class="plist">${st.day.map((d, i) => { const f = prFmt(d, tz); return `<div class="pz${i === st.next ? ' pzn' : ''}${i === 1 ? ' pzs' : ''}${d <= new Date() && i !== st.next ? ' pzp' : ''}"><span class="pzl">${PR_NAMES[i]}</span><span class="pzt" dir="ltr">${f.t}<small>${f.ap}</small></span></div>`; }).join('')}</div>
+    <div class="phero"><small>الصلاة الجاية</small><h2>${PR_NAMES[st.next]}</h2><div class="pcd" id="pcd" dir="ltr">00:00:00</div><div class="pat">الساعة <b dir="ltr">${arD(nf.t)}</b> ${nf.ap}</div></div>
+    <div class="plist">${st.day.map((d, i) => { const f = prFmt(d, tz); return `<div class="pz${i === st.next ? ' pzn' : ''}${i === 1 ? ' pzs' : ''}${d <= new Date() && i !== st.next ? ' pzp' : ''}"><span class="pzl">${PR_NAMES[i]}</span><span class="pzt" dir="ltr">${arD(f.t)}<small>${f.ap}</small></span></div>`; }).join('')}</div>
     <div class="pnote">الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥° والعشاء ١٧٫٥°) محسوب جوّه التطبيق من غير إنترنت. ممكن يختلف دقيقة أو اتنين عن نتيجة المسجد، فاعتمد على مواقيت مسجدك.</div></div>
     <div class="pcp" id="pcp" hidden><div class="pcg">${PR_CITIES.map((x, i) => `<button data-i="${i}" class="${i === ci ? 'on' : ''}">${x[0]}</button>`).join('')}</div></div>`.replace('١٩٫٥', '19.5').replace('١٧٫٥', '17.5');
     s.querySelector('#cl').onclick = () => s.remove();
@@ -1590,7 +1598,7 @@ function openPray() {
   const cd = () => {
     if (!s.isConnected || s.classList.contains('out')) return clearInterval(s._t);
     let ms = st.nt - Date.now(); if (ms <= 0) return draw();
-    const sec = Math.floor(ms / 1e3), el = s.querySelector('#pcd'); if (el) el.textContent = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60);
+    const sec = Math.floor(ms / 1e3), el = s.querySelector('#pcd'); if (el) el.textContent = arD(two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60));
   };
   draw(); s._t = setInterval(cd, 1000);
 }
