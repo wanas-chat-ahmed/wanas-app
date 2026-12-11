@@ -616,7 +616,7 @@ async function genericHome(sub, tab = 'students') {
 const GR = [
   { id: 'a1-articles', lv: 'A1', ic: '🍎', t: 'a / an / the',
     cards: [
-      { h: 'a و an', p: 'نستخدم a أو an قبل اسم واحد، أول مرة نتكلم عنه.\n• a قبل حرف ساكن: a book, a car\n• an قبل صوت متحرك (a e i o u): an apple, an egg', ex: [['I have a pen.', 'عندي قلم.'], ['She eats an apple.', 'هي بتاكل تفاحة.']] },
+      { h: 'a و an', p: 'نستخدم a أو an قبل اسم واحد، أول مرة نتكلم عنه.\n• a قبل حرف ساكن:\na book, a car\n• an قبل صوت متحرك (a e i o u):\nan apple, an egg', ex: [['I have a pen.', 'عندي قلم.'], ['She eats an apple.', 'هي بتاكل تفاحة.']] },
       { h: 'the', p: 'نستخدم the لما الشخص اللي بنكلمه يعرف الحاجة دي. أو لما نكررها.', ex: [['I have a cat. The cat is white.', 'عندي قطة. القطة بيضا.'], ['Open the door.', 'افتح الباب.']] },
     ],
     q: [
@@ -908,7 +908,7 @@ function grammarLesson(i, onDone) {
     const st = steps[k], pct = Math.round(k / (steps.length - 1) * 100);
     let body = '', foot = '';
     if (st.t === 'c') {
-      body = `<div class="gh">${bidi(st.c.h)}</div><div class="gp" dir="auto">${bidi(st.c.p).replace(/\n/g, '<br>')}</div>${st.c.ex.map(([e, a]) => `<div class="gex"><div dir="ltr" style="font-weight:700">${esc(e)}</div>${a ? `<div style="color:var(--mu);font-size:15px">${esc(a)}</div>` : ''}</div>`).join('')}`;
+      body = `<div class="gh">${esc(st.c.h)}</div><div class="gp" dir="auto">${esc(st.c.p).replace(/\n/g, '<br>')}</div>${st.c.ex.map(([e, a]) => `<div class="gex"><div dir="ltr" style="font-weight:700">${esc(e)}</div>${a ? `<div style="color:var(--mu);font-size:15px">${esc(a)}</div>` : ''}</div>`).join('')}`;
       foot = '<button class="btn" id="nx">كمّل</button>';
     } else if (st.t === 'q') {
       body = `<div class="osay">${owlSvg()}<div class="ob"><b>اختار الإجابة الصح</b><small>خد وقتك</small></div></div><div class="gq" dir="ltr">${esc(st.q.q)}</div>${st.q.o.map((o, j) => `<button class="gopt" data-j="${j}" dir="ltr">${esc(o)}</button>`).join('')}<div id="gfb"></div>`;
