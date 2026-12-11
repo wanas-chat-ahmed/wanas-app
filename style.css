@@ -270,7 +270,7 @@ body.callmin .sheet,body.callmin #viewer{top:calc(54px + env(safe-area-inset-top
 .qmic .btn.rec{background:#dc2626}.qres{margin-top:10px}
 .qa2{font-family:"Amiri Quran","Cairo Variable",serif;font-size:24px;line-height:2.1;direction:rtl}.wok{color:#15803d}.wbad{color:#dc2626;text-decoration:underline wavy}
 .qstat{display:flex;gap:8px;margin:6px 0 8px}.qstat>div{flex:1;background:var(--chip);border-radius:14px;padding:8px 4px;text-align:center}.qstat b{display:block;font-size:19px;color:var(--vt)}.qstat small{font-size:11px;color:var(--mu)}
-.qbadges{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.qbadges span{flex:0 0 auto;text-align:center;font-size:24px;opacity:.28;filter:grayscale(1);min-width:62px}.qbadges span.on{opacity:1;filter:none}.qbadges small{display:block;font-size:11.5px;font-weight:700;color:var(--mu)}
+.qbadges{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px}.qbadges span{flex:0 0 auto;text-align:center;font-size:24px;min-width:62px}.qbadges span:not(.on) svg{opacity:.4;filter:grayscale(1)}.qbadges span.on{opacity:1;filter:none}.qbadges small{display:block;font-size:12px;font-weight:700;color:var(--mu)}
 .qdue{background:var(--chip);border-radius:14px;padding:10px;margin:0 0 10px}.qdue .gopt{margin:6px 0 0}.qnew{background:#fff4cc;color:#6b4e00;border-radius:12px;padding:8px;margin:8px 0;font-weight:700}
 .qhw{background:var(--chip);border-radius:12px;padding:8px 10px;margin:6px 0}.qhw summary{font-weight:700}.qhw div{padding:3px 0}
 
@@ -317,7 +317,7 @@ svg.i.fillw{fill:currentColor;stroke:none}
 .tile{flex:1;height:120px;border-radius:26px;border:0;color:#fff;padding:14px;position:relative;overflow:hidden;text-align:right;display:flex;flex-direction:column;justify-content:flex-end;transition:transform .15s}
 .tile:active{transform:scale(.96)}
 .tile b{font-size:22px;font-weight:900;line-height:1.2}.tile small{font-size:13px;font-weight:700;opacity:1;text-shadow:0 1px 2px rgba(0,0,0,.28)}
-.tile:after{content:"";position:absolute;left:0;right:0;bottom:0;height:66%;background:linear-gradient(0deg,rgba(12,6,38,.66),rgba(12,6,38,.26) 60%,rgba(12,6,38,0));pointer-events:none}
+.tile:after{content:"";position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(0deg,rgba(12,6,38,.5),rgba(12,6,38,.2) 58%,rgba(12,6,38,0));pointer-events:none}
 .tile b,.tile small{position:relative;z-index:1}
 .tq{background:linear-gradient(150deg,#19c995,#067a56);box-shadow:0 10px 22px rgba(6,122,86,.3)}.te{background:linear-gradient(150deg,#6e93ff,#3558e0);box-shadow:0 10px 22px rgba(53,88,224,.3)}
 .tart{position:absolute;left:-14px;top:-10px;width:112px;opacity:.28;fill:#fff}.tart2{position:absolute;left:8px;top:-6px;font:900 64px Cairo Variable,sans-serif;opacity:.25;direction:ltr}
@@ -601,7 +601,7 @@ svg.owl{overflow:visible}
 #hmb{background:linear-gradient(180deg,#160e42 0%,#2a1c85 55%,#1a1150 100%)}
 .hwrap .hbub{animation:none!important}.hwrap .hbub.show{opacity:1}
 .hero.ban .hclk .rp b{display:block}
-.tile .aa{position:absolute;left:14px;top:12px;font:900 44px/1 "Cairo Variable",sans-serif;color:#fff;direction:ltr;text-shadow:0 3px 10px rgba(10,40,120,.45)}
+.tile .aa{position:absolute;left:12px;top:10px;font:900 40px/1.05 "Cairo Variable",sans-serif;color:#fff;direction:ltr;padding:2px 11px 4px;border-radius:14px;background:rgba(9,18,58,.34);text-shadow:0 2px 6px rgba(6,14,50,.55)}
 .hero.ban{height:150px!important}
 .hero.ban .hclk{top:14px!important}
 .hero.ban .howl.fly{top:22px;left:0;width:122px;height:94px}

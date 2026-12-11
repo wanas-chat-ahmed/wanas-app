@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 // ---------- self-update: version.json is fetched uncached; a newer build reloads this one ----------
-const BUILD = '43';
+const BUILD = '44';
 (() => { let tm; document.addEventListener('click', () => { document.body.classList.add('nav'); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove('nav'), 900); }, true); })();
 const IC = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.p[n]}</svg>`;
 IC.p = {"cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "chat": "<path d=\"M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.2-4.2\"/>", "phone": "<path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z\"/>", "palette": "<path d=\"M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14.5\" cy=\"7.5\" r=\".8\"/>", "cam": "<path d=\"M4 8h3l1.5-2h7L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "back": "<path d=\"M9 5l7 7-7 7\"/>"};
@@ -286,10 +286,11 @@ function dailyPlan() {
     const g = qpGet();
     for (const n of QP_ORDER) { const t = (QTX.s || {})[n]; if (!t) continue; for (const u of qpUnits(t.length)) { if (!(g[n + ':' + u[0]] || {}).stars) { next = [n, u[0]]; break; } } if (next) break; }
   }
-  if (!next && !due.length && (typeof QTX !== 'undefined' && QTX)) return '';
+  // The yellow start button above already opens the next new lesson, so the plan strip only
+  // carries the one action it does not: review. No duplicate start button.
+  if (!due.length) return '';
   return `<div class="dplan"><div class="dph">خطة النهارده</div>
-    ${`<button class="dpb" id="dnew"><b>درس جديد</b><small>${next && (S.qs || []).length ? esc(qpNm(next[0])) : 'ابدأ من هنا'}</small></button>`}
-    ${due.length ? `<button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${ayWord(due.length)}</small></button>` : ''}</div>`;
+    <button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${ayWord(due.length)}</small></button></div>`;
 }
 
 function renderAuth(mode = 'login', note = '') {
@@ -945,7 +946,6 @@ function qpUnits(n) { const u = []; for (let a = 1; a <= n; a += 4) u.push([a, M
 const uiAr = (s) => String(s == null ? '' : s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/\u0671/g, '\u0627');
 const qpNm = (num) => uiAr(((S.qs || []).find((x) => x.num === num) || {}).name_ar) || 'سورة ' + num;
 const ayWord = (n) => (n === 1 ? 'آية' : n === 2 ? 'آيتان' : n <= 10 ? 'آيات' : 'آية');
-const arD = (s) => String(s == null ? '' : s).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'[+d]);
 const bidi = (s) => { const parts = []; let out = esc(String(s == null ? '' : s));
   out = out.replace(/\([A-Za-z][^()]*\)/g, (m) => { parts.push(m); return '\u0001' + (parts.length - 1) + '\u0001'; });
   out = out.replace(/[A-Za-z][A-Za-z0-9 .,'\/&:;!?…-]*/g, (m) => { parts.push(m); return '\u0001' + (parts.length - 1) + '\u0001'; });
@@ -1585,8 +1585,8 @@ function openPray() {
     const nf = prFmt(st.nt, tz);
     s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl" aria-label="قفل">${I('x')}</button><h3>مواقيت الصلاة</h3><button class="pcity" id="pc">${esc(c[0])} ▾</button></div>
     <div class="prscroll"><div class="orb"></div>
-    <div class="phero"><small>الصلاة الجاية</small><h2>${PR_NAMES[st.next]}</h2><div class="pcd" id="pcd" dir="ltr">00:00:00</div><div class="pat">الساعة <b dir="ltr">${arD(nf.t)}</b> ${nf.ap}</div></div>
-    <div class="plist">${st.day.map((d, i) => { const f = prFmt(d, tz); return `<div class="pz${i === st.next ? ' pzn' : ''}${i === 1 ? ' pzs' : ''}${d <= new Date() && i !== st.next ? ' pzp' : ''}"><span class="pzl">${PR_NAMES[i]}</span><span class="pzt" dir="ltr">${arD(f.t)}<small>${f.ap}</small></span></div>`; }).join('')}</div>
+    <div class="phero"><small>الصلاة الجاية</small><h2>${PR_NAMES[st.next]}</h2><div class="pcd" id="pcd" dir="ltr">00:00:00</div><div class="pat">الساعة <b dir="ltr">${nf.t}</b> ${nf.ap}</div></div>
+    <div class="plist">${st.day.map((d, i) => { const f = prFmt(d, tz); return `<div class="pz${i === st.next ? ' pzn' : ''}${i === 1 ? ' pzs' : ''}${d <= new Date() && i !== st.next ? ' pzp' : ''}"><span class="pzl">${PR_NAMES[i]}</span><span class="pzt" dir="ltr">${f.t}<small>${f.ap}</small></span></div>`; }).join('')}</div>
     <div class="pnote">الحساب بطريقة الهيئة المصرية العامة للمساحة (الفجر ١٩٫٥° والعشاء ١٧٫٥°) محسوب جوّه التطبيق من غير إنترنت. ممكن يختلف دقيقة أو اتنين عن نتيجة المسجد، فاعتمد على مواقيت مسجدك.</div></div>
     <div class="pcp" id="pcp" hidden><div class="pcg">${PR_CITIES.map((x, i) => `<button data-i="${i}" class="${i === ci ? 'on' : ''}">${x[0]}</button>`).join('')}</div></div>`.replace('١٩٫٥', '19.5').replace('١٧٫٥', '17.5');
     s.querySelector('#cl').onclick = () => s.remove();
@@ -1598,7 +1598,7 @@ function openPray() {
   const cd = () => {
     if (!s.isConnected || s.classList.contains('out')) return clearInterval(s._t);
     let ms = st.nt - Date.now(); if (ms <= 0) return draw();
-    const sec = Math.floor(ms / 1e3), el = s.querySelector('#pcd'); if (el) el.textContent = arD(two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60));
+    const sec = Math.floor(ms / 1e3), el = s.querySelector('#pcd'); if (el) el.textContent = two(Math.floor(sec / 3600)) + ':' + two(Math.floor(sec % 3600 / 60)) + ':' + two(sec % 60);
   };
   draw(); s._t = setInterval(cd, 1000);
 }
