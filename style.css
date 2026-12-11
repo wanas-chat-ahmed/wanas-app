@@ -867,3 +867,11 @@ label.field.rmrow{flex-direction:row;align-items:center;justify-content:space-be
 .qpath .qnote.dk{color:rgba(255,255,255,.82)}
 .qpath .pn.td .pc{border-color:rgba(255,255,255,.6);color:rgba(255,255,255,.9)}
 .qpath .pl1{stroke-opacity:.3}
+
+/* build 41: خطة النهارده (big taps, plain labels) */
+.dplan{display:flex;gap:10px;margin:10px 0 4px}
+.dph{display:none}
+.dpb{flex:1;border:0;border-radius:18px;padding:14px 10px;background:linear-gradient(#7c5cf0,#5b3fd8);color:#fff;box-shadow:0 5px 0 #40279f;display:flex;flex-direction:column;gap:2px;align-items:center;font-family:inherit}
+.dpb b{font-size:17px;font-weight:900}
+.dpb small{font-size:12.5px;opacity:.92}
+.dpb.rev{background:#fff;color:#5b3fd8;box-shadow:0 5px 0 #ded3fb;border:1px solid #ded3fb}

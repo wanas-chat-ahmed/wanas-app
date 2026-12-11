@@ -2,7 +2,7 @@
 (() => {
 'use strict';
 // ---------- self-update: version.json is fetched uncached; a newer build reloads this one ----------
-const BUILD = '40';
+const BUILD = '41';
 (() => { let tm; document.addEventListener('click', () => { document.body.classList.add('nav'); clearTimeout(tm); tm = setTimeout(() => document.body.classList.remove('nav'), 900); }, true); })();
 const IC = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${IC.p[n]}</svg>`;
 IC.p = {"cap": "<path d=\"M2 9l10-5 10 5-10 5z\"/><path d=\"M6 11v5c3 2.5 9 2.5 12 0v-5\"/>", "chat": "<path d=\"M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z\"/>", "search": "<circle cx=\"11\" cy=\"11\" r=\"6.5\"/><path d=\"M20 20l-4.2-4.2\"/>", "phone": "<path d=\"M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z\"/>", "palette": "<path d=\"M12 3a9 9 0 100 18c1.5 0 2-1 1.5-2s0-2.5 1.5-2.5H17a4 4 0 004-4c0-5-4-9.5-9-9.5z\"/><circle cx=\"7.5\" cy=\"11\" r=\".8\"/><circle cx=\"10\" cy=\"7.5\" r=\".8\"/><circle cx=\"14.5\" cy=\"7.5\" r=\".8\"/>", "cam": "<path d=\"M4 8h3l1.5-2h7L17 8h3v11H4z\"/><circle cx=\"12\" cy=\"13\" r=\"3.5\"/>", "mic": "<rect x=\"9\" y=\"3\" width=\"6\" height=\"11\" rx=\"3\"/><path d=\"M5 11a7 7 0 0014 0M12 18v3\"/>", "send": "<path d=\"M21 3L10 14M21 3l-7 18-4-7-7-4z\"/>", "trash": "<path d=\"M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "back": "<path d=\"M9 5l7 7-7 7\"/>"};
@@ -253,6 +253,42 @@ async function linkGoogle() {
   } catch (e) { toast('الربط مش متاح دلوقتي'); }
 }
 
+
+// ---------- build 41: الحلقة (دخول بلينك) + خطة النهارده ----------
+function joinSheet(id) {
+  const s = sheet(`<h3>انضم لحلقة</h3><p style="color:var(--mu);margin:0 0 14px">هتشوف دروس المعلم، وهو يتابع حفظك.</p><div class="err" id="jerr"></div><button class="btn" id="jgo">انضم</button><button class="btn sec" id="jno">مش دلوقتي</button>`);
+  s.querySelector('#jno').onclick = () => { s.remove(); history.replaceState(null, '', location.pathname); };
+  s.querySelector('#jgo').onclick = async () => {
+    const b = s.querySelector('#jgo'), e = s.querySelector('#jerr'); b.disabled = true; e.textContent = 'لحظة…';
+    const { error } = await sb.rpc('subject_enroll', { p_subject: +id, p_student: S.me.id });
+    if (error) { e.textContent = 'مقدرتش أنضم دلوقتي، جرّب تاني'; b.disabled = false; return; }
+    s.remove(); history.replaceState(null, '', location.pathname);
+    S.subs = null; try { await loadSubs(); } catch {}
+    toast('انضميت للحلقة ✓'); S.tab = 'home'; render();
+  };
+}
+async function shareHalaqa() {
+  const sub = curSub(); if (!sub) return;
+  const url = location.origin + location.pathname + '?join=' + sub.id;
+  const text = 'انضم لحلقة ' + (sub.name || 'القرآن') + ' على ونس: ' + url;
+  try {
+    if (navigator.share) { await navigator.share({ text }); return; }
+    await navigator.clipboard.writeText(url); toast('اتنسخ اللينك، ابعته للطالب');
+  } catch { toast('اللينك: ' + url); }
+}
+function dailyPlan() {
+  const due = (typeof qpDue === 'function') ? qpDue() : [];
+  let next = null;
+  if (typeof QTX !== 'undefined' && QTX) {
+    const g = qpGet();
+    for (const n of QP_ORDER) { const t = (QTX.s || {})[n]; if (!t) continue; for (const u of qpUnits(t.length)) { if (!(g[n + ':' + u[0]] || {}).stars) { next = [n, u[0]]; break; } } if (next) break; }
+  }
+  if (!next && !due.length) return '';
+  return `<div class="dplan"><div class="dph">خطة النهارده</div>
+    ${next ? `<button class="dpb" id="dnew"><b>درس جديد</b><small>${esc(qpNm(next[0]))}</small></button>` : ''}
+    ${due.length ? `<button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${due.length === 1 ? 'آية' : 'آيات'}</small></button>` : ''}</div>`;
+}
+
 function renderAuth(mode = 'login', note = '') {
   window.__authMode = mode;
   $app.innerHTML = `
@@ -391,11 +427,16 @@ async function renderHome() {
   let h = `<div class="wcard"><div class="wt"><i class="sp l"></i><b>أهلاً بك في ونس</b><i class="sp r"></i></div><p>ابدأ رحلتك في تعلم دينك بطريقة ممتعة ومميزة</p>
     <div class="tiles"><button class="tile tq" data-top="quran"><svg class="tart3" viewBox="0 0 120 90"><path d="M14 38q23-8 46 4v40q-23-12-46-4z" fill="#f6efe0"/><path d="M106 38q-23-8-46 4v40q23-12 46-4z" fill="#ece0c6"/><path d="M60 42v40" stroke="#c9a96a" stroke-width="2"/><path d="M22 48q16-4 32 3M22 58q16-4 32 3M98 48q-16-4-32 3M98 58q-16-4-32 3" stroke="#d8c7a0" stroke-width="2" fill="none"/><path d="M10 84h100v-4q-50-8-100 0z" fill="#3a2490"/><g fill="#ffd34a"><path d="M20 20l2 5 5 2-5 2-2 5-2-5-5-2 5-2z"/><path d="M100 12l1.6 4 4 1.6-4 1.6-1.6 4-1.6-4-4-1.6 4-1.6z"/></g></svg><b>القرآن</b><small>${arN(done)} من ${arN(total)}</small></button><button class="tile te" data-top="english"><svg class="tart3" viewBox="0 0 120 90"><circle cx="92" cy="26" r="11" fill="#ffe08a"/><path d="M0 90V74q30-18 60-6t60-4v26z" fill="#2fae7a"/><path d="M0 90V80q40-12 70-2t50-2v14z" fill="#1d8f63"/><path d="M20 62q-6-14 6-18 9-3 13 6 9-2 11 7 1 6-7 8H24q-6-1-4-3z" fill="#fff" opacity=".92"/></svg><span class="aa">Aa</span><b>إنجليزي</b><small>${arN(engDone())} من ${arN(GR.length)}</small></button></div></div>`;
   h += `<button class="cta am" id="cont">${I('play', 'fillw')}${done ? 'كمّل من حيث وقفت' : 'ابدأ أول درس'}</button>`;
+  h += dailyPlan();
   h += goalCard();
   if (hasPlat) h += plats;
   box.innerHTML = h; { const wg = box.querySelector('#wgset'); if (wg) wg.onclick = wgSheet; } requestAnimationFrame(() => requestAnimationFrame(() => box.querySelectorAll('.rf[data-to]').forEach((c) => c.setAttribute('stroke-dashoffset', c.dataset.to))));
   box.querySelectorAll('.plat').forEach((b) => (b.onclick = () => { S.sub = +b.dataset.id; S.tab = 'plat'; render(); }));
   box.querySelectorAll('.tile').forEach((b) => (b.onclick = () => { S.ltop = b.dataset.top; S.tab = 'lib'; render(); }));
+  { const dn = box.querySelector('#dnew'), dr = box.querySelector('#drev');
+    if (dn) dn.onclick = () => box.querySelector('#cont').click();
+    if (dr) dr.onclick = async () => { const d = qpDue()[0]; if (d) qpOpenUnit(d.num, d.a, renderHome); else toast('مفيش مراجعة دلوقتي'); };
+    if (!QTX && box.querySelector('#dplan, .dplan')) loadQText().then(() => { if (S.tab === 'home') renderHome(); }).catch(() => {}); }
   box.querySelector('#cont').onclick = async () => {
     try { const X = await loadQText(); if (!S.qs) await loadSurahs(); const g2 = qpGet(); let pick = null; for (const n of QP_ORDER) { for (const [a] of qpUnits(X.s[n].length)) { if (!(g2[n + ':' + a] || {}).stars) { pick = [n, a]; break; } } if (pick) break; } if (!pick) { toast('خلّصت كل التمارين! 🎉'); return; } qpOpenUnit(pick[0], pick[1], renderHome); } catch { toast('مقدرتش أفتح الدرس، جرّب تاني'); }
   };
@@ -464,7 +505,8 @@ function curSub() { return (S.subs || []).find((x) => x.id === S.sub); }
 function openSubject() {
   const sub = curSub(), tb = document.getElementById('qtabs'), box = document.getElementById('qbody'); if (!box) return;
   if (S.sub === 'lib') return openLibrary(tb, box);
-  if (tb) { tb.innerHTML = sub && sub.teacher_id !== S.me.id ? '<div class="lvw"><button class="btn sec" id="lvp">خروج من المنصة</button></div>' : ''; const lv = tb.querySelector('#lvp'); if (lv) lv.onclick = async () => { if (!confirm('تخرج من منصة ' + (sub.teacher_name || '') + '؟ المعلم يقدر يضيفك تاني.')) return; const { error } = await sb.rpc('leave_subject', { p_subject: sub.id }); if (error) { toast('مقدرتش أخرج، جرّب تاني'); return; } S.sub = null; S.tab = 'home'; render(); }; }
+  if (tb) { tb.innerHTML = sub && sub.teacher_id !== S.me.id ? '<div class="lvw"><button class="btn sec" id="lvp">خروج من المنصة</button></div>' : (sub ? '<div class="lvw"><button class="btn sec" id="shq">شارك الحلقة</button></div>' : '');
+    const shq = tb.querySelector('#shq'); if (shq) shq.onclick = shareHalaqa; const lv = tb.querySelector('#lvp'); if (lv) lv.onclick = async () => { if (!confirm('تخرج من منصة ' + (sub.teacher_name || '') + '؟ المعلم يقدر يضيفك تاني.')) return; const { error } = await sb.rpc('leave_subject', { p_subject: sub.id }); if (error) { toast('مقدرتش أخرج، جرّب تاني'); return; } S.sub = null; S.tab = 'home'; render(); }; }
   return openSubject0();
 }
 const LT = [['practice', 'تدريب'], ['mushaf', 'المصحف'], ['story', 'قصص'], ['seerah', 'سيرة']];
@@ -2332,6 +2374,7 @@ async function boot() {
   await loadWallpapers(); S.isAdmin = (await sb.rpc('is_admin')).data === true; S.isTeacher = (await sb.rpc('is_teacher')).data === true; setupRealtime(); await refreshContacts(); await loadMutes(); await loadBlocks(); render();
   initPush();
   const qp = new URLSearchParams(location.search), q = qp.get('chat'), qc = qp.get('call');
+  const jq = new URLSearchParams(location.search).get('join'); if (jq) joinSheet(jq);
   if (q || qc) { history.replaceState(null, '', location.pathname); if (qc) ringFromPush(qc, q); else openFromPush(q); }
 }
 // ---------- build 37: goal, reminder, vocab, report, certificate, board, install, offline audio ----------
