@@ -236,7 +236,8 @@ function render() {
   return renderHome();
 }
 
-// ---------- build 40: Sign in with Google ----------
+// ---------- build 40: Sign in with Google (hidden until the provider is switched on) ----------
+const GOOGLE_ON = false;
 // The Google identity is linked to the existing Wanas account, so a Google sign-in opens the same account
 // (same students, lessons, chats). An account that has no Wanas profile is signed straight back out.
 async function googleSignIn() {
@@ -285,7 +286,7 @@ function dailyPlan() {
   }
   if (!next && !due.length && (typeof QTX !== 'undefined' && QTX)) return '';
   return `<div class="dplan"><div class="dph">خطة النهارده</div>
-    ${`<button class="dpb" id="dnew"><b>درس جديد</b><small>${next ? esc(qpNm(next[0])) : 'ابدأ من هنا'}</small></button>`}
+    ${`<button class="dpb" id="dnew"><b>درس جديد</b><small>${next && (S.qs || []).length ? esc(qpNm(next[0])) : 'ابدأ من هنا'}</small></button>`}
     ${due.length ? `<button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${due.length === 1 ? 'آية' : 'آيات'}</small></button>` : ''}</div>`;
 }
 
@@ -302,11 +303,11 @@ function renderAuth(mode = 'login', note = '') {
       <div class="err" id="err">${esc(note)}</div>
       <button class="btn" id="go">${mode === 'login' ? 'دخول' : 'إنشاء حساب'}</button>
     </form>
-    <div class="orln"><i></i><span>أو</span><i></i></div>
-    <button class="btn gbtn" id="gb"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.5-4.2 6.6-10.2 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.9l-7.6-5.9c-2 1.4-4.8 2.4-8 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg> دخول بجيميل</button>
+${GOOGLE_ON ? `    <div class="orln"><i></i><span>أو</span><i></i></div>
+    <button class="btn gbtn" id="gb"><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.6c-.3 2.1-1.6 5.2-4.7 7.3l7.6 5.9c4.5-4.2 6.6-10.2 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7A14.5 14.5 0 019.6 24c0-1.6.3-3.2.8-4.7l-7.8-6.1A24 24 0 000 24c0 3.9.9 7.5 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.6-5.9l-7.6-5.9c-2 1.4-4.8 2.4-8 2.4-6.4 0-11.7-3.7-13.6-8.8l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg> دخول بجيميل</button>` : ''}
     <button class="link" id="sw">${mode === 'login' ? 'معاكش حساب؟ اعمل واحد' : 'عندي حساب، دخول'}</button>
   </div></div>`;
-  document.getElementById('gb').onclick = googleSignIn;
+  const gb = document.getElementById('gb'); if (gb) gb.onclick = googleSignIn;
   document.getElementById('sw').onclick = () => renderAuth(mode === 'login' ? 'signup' : 'login');
   document.getElementById('f').onsubmit = async (e) => {
     e.preventDefault();
@@ -448,7 +449,7 @@ async function renderAcct() {
   $app.innerHTML = `<div class="screen acctl"><div class="wrap scr"><div class="ahero"><svg class="hscene"><use href="#night"/></svg><div class="aowl">${FLY.replace('howl fly float', 'cowl')}</div><div class="aprof2">${avatar(S.me)}<div class="anm"><b>${esc(S.me.name)}</b><span class="idbox sm">${esc(S.me.wanasId)}</span></div></div></div>
     <div class="hbody"><div class="astats"><div><b>${arN(st.streak)}</b><small>أيام ورا بعض</small></div><div><b>${arN(st.stars)}</b><small>نجوم</small></div><div><b>${arN(st.units)}</b><small>أجزاء</small></div></div>
     <button class="lrow" id="a1">${I('user')}<span>بياناتي والأمان</span>${I('chev', 'cv')}</button>
-    <button class="lrow" id="a8">${I('user')}<span>ربط جوجل بحسابك</span>${I('chev', 'cv')}</button>
+    ${GOOGLE_ON ? `<button class="lrow" id="a8">${I('user')}<span>ربط جوجل بحسابك</span>${I('chev', 'cv')}</button>` : ''}
     <button class="lrow" id="a2">${I('bell')}<span>الإشعارات</span><em id="a2s">${S.pushOn ? 'شغّالة' : 'مقفولة'}</em></button>
     <button class="lrow" id="a5">${I('bell')}<span>تذكير يومي بالمذاكرة</span><em id="a5s">${rmGet().on ? esc(rmGet().t) : 'مقفول'}</em></button>
     <button class="lrow" id="a6">${I('trophy')}<span>شهادة إنجاز</span>${I('chev', 'cv')}</button>
@@ -457,7 +458,7 @@ async function renderAcct() {
     <button class="lrow danger" id="a4">${I('out')}<span>تسجيل خروج</span></button></div></div>${tabbar()}</div>`;
   bindTabs();
   document.getElementById('a1').onclick = profileSheet;
-  document.getElementById('a8').onclick = linkGoogle;
+  { const a8 = document.getElementById('a8'); if (a8) a8.onclick = linkGoogle; }
   document.getElementById('a2').onclick = async () => { if (S.pushOn) await disablePush(); else await enablePush(); const e = document.getElementById('a2s'); if (e) e.textContent = S.pushOn ? 'شغّالة' : 'مقفولة'; };
   document.getElementById('a3').onclick = () => { if (S.isTeacher) { if (!(S.subs || []).length) loadSubs().then(newSubjectSheet); else newSubjectSheet(); } else openMyPlatform(); };
   document.getElementById('a4').onclick = logout;
