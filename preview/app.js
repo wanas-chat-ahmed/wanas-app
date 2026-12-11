@@ -283,9 +283,9 @@ function dailyPlan() {
     const g = qpGet();
     for (const n of QP_ORDER) { const t = (QTX.s || {})[n]; if (!t) continue; for (const u of qpUnits(t.length)) { if (!(g[n + ':' + u[0]] || {}).stars) { next = [n, u[0]]; break; } } if (next) break; }
   }
-  if (!next && !due.length) return '';
+  if (!next && !due.length && (typeof QTX !== 'undefined' && QTX)) return '';
   return `<div class="dplan"><div class="dph">خطة النهارده</div>
-    ${next ? `<button class="dpb" id="dnew"><b>درس جديد</b><small>${esc(qpNm(next[0]))}</small></button>` : ''}
+    ${`<button class="dpb" id="dnew"><b>درس جديد</b><small>${next ? esc(qpNm(next[0])) : 'ابدأ من هنا'}</small></button>`}
     ${due.length ? `<button class="dpb rev" id="drev"><b>مراجعة</b><small>${arN(due.length)} ${due.length === 1 ? 'آية' : 'آيات'}</small></button>` : ''}</div>`;
 }
 
@@ -939,7 +939,8 @@ const qpKey = () => 'qp_' + ((S.me && S.me.id) || 'x');
 const qpGet = () => { try { return JSON.parse(localStorage.getItem(qpKey()) || '{}'); } catch { return {}; } };
 const qpPut = (k, v) => { const g = qpGet(); g[k] = v; localStorage.setItem(qpKey(), JSON.stringify(g)); };
 function qpUnits(n) { const u = []; for (let a = 1; a <= n; a += 4) u.push([a, Math.min(n, a + 3)]); if (u.length > 1) { const l = u[u.length - 1]; if (l[1] === l[0]) { u.pop(); u[u.length - 1][1] = n; } } return u; }
-const qpNm = (num) => ((S.qs || []).find((x) => x.num === num) || {}).name_ar || 'سورة ' + num;
+const uiAr = (s) => String(s == null ? '' : s).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '');
+const qpNm = (num) => uiAr(((S.qs || []).find((x) => x.num === num) || {}).name_ar) || 'سورة ' + num;
 const qpRec = () => localStorage.getItem('wanas_rec') || RECS[0][0];
 const qpUrl = (num, a) => `https://everyayah.com/data/${qpRec()}/${String(num).padStart(3, '0')}${String(a).padStart(3, '0')}.mp3`;
 function qNorm(t) { return String(t).replace(/[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[ٱأإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[^\u0621-\u064A\s]/g, ' ').replace(/\s+/g, ' ').trim(); }
@@ -1105,7 +1106,7 @@ async function openQPractice(startNum) {
     if (S.qpOpen == null || !QP_ORDER.includes(S.qpOpen)) S.qpOpen = curNum;
     const num = S.qpOpen, idx = L.map((x, i) => i).filter((i) => L[i].num === num), done = idx.filter((i) => (g[L[i].num + ':' + L[i].a] || {}).stars).length;
     const chips = QP_ORDER.map((m) => { const ix = L.map((x, i) => i).filter((i) => L[i].num === m), all = ix.every((i) => (g[L[i].num + ':' + L[i].a] || {}).stars); return `<button class="sc ${m === num ? 'sel' : ''} ${all ? 'ok' : ''}" data-n="${m}"><span class="medl"><svg><use href="#medal"/></svg><b>${all ? I('check') : arN(m)}</b></span><small>${esc(qpNm(m))}</small></button>`; }).join('');
-    const items = idx.map((i, k) => { const x = L[i], p = g[x.num + ':' + x.a], nxt = i === cur; return { i, n: arN(k + 1), st: p && p.stars ? 'dn' : nxt ? 'nx' : 'td', t: 'الدرس ' + arN(k + 1), s: 'آيات ' + arN(x.a) + '–' + arN(x.b), stars: p && p.stars }; });
+    const items = idx.map((i, k) => { const x = L[i], p = g[x.num + ':' + x.a], nxt = i === cur; return { i, n: arN(k + 1), st: p && p.stars ? 'dn' : nxt ? 'nx' : 'td', t: 'الدرس ' + arN(k + 1), s: 'آيات <span dir="ltr">' + arN(x.a) + '–' + arN(x.b) + '</span>', stars: p && p.stars }; });
     const nextNum = QP_ORDER[QP_ORDER.indexOf(num) + 1];
     s.querySelector('.in').innerHTML = `<div class="qhd w"><button class="rdb xb" id="cl">${I('x')}</button><h3>تدريب الحفظ</h3></div><div class="qpscroll"><div class="chips">${chips}</div><div class="qph"><div class="qpn">${esc(qpNm(num))}</div><div class="qps">${arN(X.s[num].length)} آية · ${arN(done)} من ${arN(idx.length)} درس</div><button class="rdbtn" id="rd">${I('book')} اقرأ السورة</button></div>${pathHtml(items)}${nextNum ? `<button class="nxs" data-n="${nextNum}">السورة اللي بعدها: ${esc(qpNm(nextNum))} ${I('chev')}</button>` : ''}<div class="qnote dk">التدريب ده مساعد للطالب. المحفوظ الرسمي بيعتمده المعلم في التسميع.<br>نص القرآن: <a href="https://tanzil.net" target="_blank" rel="noopener">مشروع تنزيل (tanzil.net)</a> · الصوت: <a href="https://everyayah.com" target="_blank" rel="noopener">everyayah.com</a><details style="margin-top:6px"><summary>حقوق النص</summary><pre style="white-space:pre-wrap;direction:ltr;text-align:left;font-size:11px">${esc(X.notice)}</pre></details></div></div>`;
     s.querySelector('#cl').onclick = () => s.remove();
